@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Standard scrolling page with safe-area handling and a readable max width.
 class AppPage extends StatelessWidget {

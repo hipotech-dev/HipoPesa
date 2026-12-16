@@ -7,6 +7,8 @@ cp -R overlay/. hipopesa/
 cd hipopesa
 flutter pub add flutter_riverpod go_router shared_preferences intl firebase_core firebase_auth cloud_firestore
 flutter pub add flutter_localizations --sdk=flutter
+flutter pub add material_ui
+rm -f test/widget_test.dart
 sed -i 's/^flutter:$/flutter:\n  generate: true/' pubspec.yaml
 flutter gen-l10n
 flutter analyze
