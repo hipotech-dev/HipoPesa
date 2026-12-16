@@ -19,11 +19,65 @@
   "firebaseConnected": "Cloud sync is configured.",
   "firebaseNotConfigured": "Cloud sync is not configured yet. See the README for setup steps.",
   "comingInMilestone": "This feature arrives in Milestone {milestone}.",
-  "@comingInMilestone": { "placeholders": { "milestone": { "type": "int" } } },
+  "@comingInMilestone": {
+    "placeholders": {
+      "milestone": {
+        "type": "int"
+      }
+    }
+  },
   "accountSection": "Account",
   "accountComingSoon": "Sign in and profile management",
   "dashboardComingSoon": "Balances and budget progress",
   "transactionsComingSoon": "Income, expenses and transfers",
   "budgetsComingSoon": "Budgets and savings goals",
-  "reportsComingSoon": "Statements and exports"
+  "reportsComingSoon": "Statements and exports",
+  "welcomeBack": "Welcome back",
+  "signIn": "Sign in",
+  "signUp": "Create account",
+  "registerTitle": "Create your account",
+  "email": "Email",
+  "password": "Password",
+  "confirmPassword": "Confirm password",
+  "fullName": "Full name",
+  "forgotPassword": "Forgot password?",
+  "noAccount": "New to HipoPesa?",
+  "haveAccount": "Already have an account?",
+  "resetTitle": "Reset your password",
+  "resetIntro": "Enter your email and we will send you a link to choose a new password.",
+  "sendResetLink": "Send reset link",
+  "resetSent": "If an account exists for that email, a reset link is on its way.",
+  "backToSignIn": "Back to sign in",
+  "verifyTitle": "Verify your email",
+  "verifyBody": "We sent a verification link to {email}. Open it, then come back and tap the button below.",
+  "verifiedContinue": "I've verified my email",
+  "resendEmail": "Resend email",
+  "verificationSent": "Verification email sent.",
+  "notVerifiedYet": "Your email isn't verified yet. Check your inbox and spam folder.",
+  "signOut": "Sign out",
+  "fieldRequired": "This field is required.",
+  "invalidEmail": "Enter a valid email address.",
+  "passwordTooShort": "Use at least 8 characters.",
+  "passwordsDoNotMatch": "Passwords don't match.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "authInvalidCredentials": "Incorrect email or password.",
+  "authEmailInUse": "An account with this email already exists.",
+  "authWeakPassword": "Choose a stronger password.",
+  "authTooManyRequests": "Too many attempts. Please wait a moment and try again.",
+  "authNetwork": "No connection. Check your internet and try again.",
+  "authNotConfigured": "Cloud sync is not configured, so sign-in isn't available yet.",
+  "authUserDisabled": "This account has been disabled.",
+  "authUnknown": "Something went wrong. Please try again.",
+  "displayName": "Display name",
+  "save": "Save",
+  "profileUpdated": "Profile updated.",
+  "emailVerifiedBadge": "Email verified",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

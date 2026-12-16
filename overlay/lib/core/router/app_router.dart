@@ -1,6 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/application/auth_controller.dart';
+import '../../features/auth/domain/auth_models.dart';
+import '../../features/auth/presentation/forgot_password_page.dart';
+import '../../features/auth/presentation/login_page.dart';
+import '../../features/auth/presentation/register_page.dart';
+import '../../features/auth/presentation/splash_page.dart';
+import '../../features/auth/presentation/verify_email_page.dart';
 import '../../features/budgets/budgets_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/profile/profile_page.dart';
@@ -10,19 +18,55 @@ import '../../features/transactions/transactions_page.dart';
 import '../../shared/widgets/app_shell.dart';
 
 abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const login = '/login';
+  static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+  static const verifyEmail = '/verify-email';
+
   static const home = '/home';
   static const transactions = '/transactions';
   static const budgets = '/budgets';
   static const reports = '/reports';
   static const profile = '/profile';
   static const settings = '/settings';
+
+  static const publicPaths = {login, register, forgotPassword};
 }
 
-/// Milestone 2 adds an auth redirect so protected routes require sign-in.
+/// Decides where a user may be, based only on their authentication state.
+/// Exposed for unit testing.
+String? authRedirect(AuthState auth, String location) {
+  switch (auth.status) {
+    case AuthStatus.unknown:
+      return location == AppRoutes.splash ? null : AppRoutes.splash;
+    case AuthStatus.signedOut:
+      return AppRoutes.publicPaths.contains(location) ? null : AppRoutes.login;
+    case AuthStatus.signedIn:
+      final verified = auth.user?.emailVerified ?? false;
+      if (!verified) return location == AppRoutes.verifyEmail ? null : AppRoutes.verifyEmail;
+      final onAuthScreen = AppRoutes.publicPaths.contains(location) ||
+          location == AppRoutes.verifyEmail ||
+          location == AppRoutes.splash;
+      return onAuthScreen ? AppRoutes.home : null;
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen<AuthState>(authControllerProvider, (previous, next) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
     initialLocation: AppRoutes.home,
+    refreshListenable: refresh,
+    redirect: (context, state) => authRedirect(ref.read(authControllerProvider), state.matchedLocation),
     routes: [
+      GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashPage()),
+      GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginPage()),
+      GoRoute(path: AppRoutes.register, builder: (context, state) => const RegisterPage()),
+      GoRoute(path: AppRoutes.forgotPassword, builder: (context, state) => const ForgotPasswordPage()),
+      GoRoute(path: AppRoutes.verifyEmail, builder: (context, state) => const VerifyEmailPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [

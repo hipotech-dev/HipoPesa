@@ -19,11 +19,65 @@
   "firebaseConnected": "Usawazishaji wa wingu umesanidiwa.",
   "firebaseNotConfigured": "Usawazishaji wa wingu bado haujasanidiwa. Angalia README kwa hatua za usanidi.",
   "comingInMilestone": "Kipengele hiki kitapatikana katika Hatua ya {milestone}.",
-  "@comingInMilestone": { "placeholders": { "milestone": { "type": "int" } } },
+  "@comingInMilestone": {
+    "placeholders": {
+      "milestone": {
+        "type": "int"
+      }
+    }
+  },
   "accountSection": "Akaunti",
   "accountComingSoon": "Kuingia na usimamizi wa wasifu",
   "dashboardComingSoon": "Salio na maendeleo ya bajeti",
   "transactionsComingSoon": "Mapato, matumizi na uhamisho",
   "budgetsComingSoon": "Bajeti na malengo ya akiba",
-  "reportsComingSoon": "Taarifa na usafirishaji wa ripoti"
+  "reportsComingSoon": "Taarifa na usafirishaji wa ripoti",
+  "welcomeBack": "Karibu tena",
+  "signIn": "Ingia",
+  "signUp": "Fungua akaunti",
+  "registerTitle": "Fungua akaunti yako",
+  "email": "Barua pepe",
+  "password": "Nenosiri",
+  "confirmPassword": "Thibitisha nenosiri",
+  "fullName": "Jina kamili",
+  "forgotPassword": "Umesahau nenosiri?",
+  "noAccount": "Mgeni HipoPesa?",
+  "haveAccount": "Tayari una akaunti?",
+  "resetTitle": "Weka upya nenosiri lako",
+  "resetIntro": "Weka barua pepe yako na tutakutumia kiungo cha kuchagua nenosiri jipya.",
+  "sendResetLink": "Tuma kiungo",
+  "resetSent": "Ikiwa akaunti ipo kwa barua pepe hiyo, kiungo cha kuweka upya kimetumwa.",
+  "backToSignIn": "Rudi kuingia",
+  "verifyTitle": "Thibitisha barua pepe yako",
+  "verifyBody": "Tumetuma kiungo cha uthibitisho kwa {email}. Kifungue, kisha rudi na ubonyeze kitufe hapa chini.",
+  "verifiedContinue": "Nimethibitisha barua pepe",
+  "resendEmail": "Tuma tena barua pepe",
+  "verificationSent": "Barua pepe ya uthibitisho imetumwa.",
+  "notVerifiedYet": "Barua pepe yako bado haijathibitishwa. Angalia kikasha chako na folda ya barua taka.",
+  "signOut": "Toka",
+  "fieldRequired": "Sehemu hii inahitajika.",
+  "invalidEmail": "Weka barua pepe sahihi.",
+  "passwordTooShort": "Tumia angalau herufi 8.",
+  "passwordsDoNotMatch": "Nenosiri halifanani.",
+  "showPassword": "Onyesha nenosiri",
+  "hidePassword": "Ficha nenosiri",
+  "authInvalidCredentials": "Barua pepe au nenosiri si sahihi.",
+  "authEmailInUse": "Akaunti yenye barua pepe hii tayari ipo.",
+  "authWeakPassword": "Chagua nenosiri imara zaidi.",
+  "authTooManyRequests": "Majaribio mengi mno. Tafadhali subiri kidogo kisha ujaribu tena.",
+  "authNetwork": "Hakuna mtandao. Angalia intaneti yako kisha ujaribu tena.",
+  "authNotConfigured": "Usawazishaji wa wingu haujasanidiwa, kwa hiyo kuingia hakupatikani bado.",
+  "authUserDisabled": "Akaunti hii imezimwa.",
+  "authUnknown": "Kuna tatizo. Tafadhali jaribu tena.",
+  "displayName": "Jina la kuonyesha",
+  "save": "Hifadhi",
+  "profileUpdated": "Wasifu umesasishwa.",
+  "emailVerifiedBadge": "Barua pepe imethibitishwa",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

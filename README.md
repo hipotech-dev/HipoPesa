@@ -18,3 +18,9 @@ the app is closed; external push is opt-in by the user.
 Home, Transactions, Budgets, Reports and Profile show an explicit "arrives in Milestone N"
 card with no data or controls. Add Transaction and the notification bell are intentionally
 not shown until their milestones so no button is a dead end.
+
+## Milestone 2 - Authentication
+Email/password sign-in with Firebase Auth: register (with email verification), sign in, sign out,
+password reset, display-name editing, and route protection. Unverified users can only see the
+verification screen. Requires Email/Password to be enabled in Firebase Console > Authentication.
+Sessions persist (Firebase web default). All strings are in English and Kiswahili.
