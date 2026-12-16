@@ -22,6 +22,9 @@ class HipoPesaApp extends ConsumerWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
+      // Temporary bridge for packages (e.g. go_router) that still use the legacy
+      // package:flutter/material.dart. Remove once they migrate to material_ui.
+      // ignore: deprecated_member_use
       builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
