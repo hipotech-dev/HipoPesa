@@ -12,6 +12,6 @@ rm -f test/widget_test.dart
 sed -i 's/^flutter:$/flutter:\n  generate: true/' pubspec.yaml
 flutter gen-l10n
 flutter analyze
-flutter test
+flutter test --reporter expanded
 echo "env/dev.json" >> .gitignore
 echo "Run: flutter run -d chrome"
