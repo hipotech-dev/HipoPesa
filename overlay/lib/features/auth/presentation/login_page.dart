@@ -97,8 +97,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: BusyLabel(busy: _busy, label: l10n.signIn),
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(l10n.noAccount),
                   TextButton(onPressed: () => context.go(AppRoutes.register), child: Text(l10n.signUp)),
