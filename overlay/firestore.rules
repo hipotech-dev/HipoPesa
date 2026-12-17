@@ -72,5 +72,17 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isOwner(uid);
     }
+
+    match /users/{uid}/budgets/{budgetId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['currency', 'category', 'amountMinor'])
+        && currencyOk(request.resource.data.currency)
+        && textOk(request.resource.data.category, 64)
+        && budgetId == request.resource.data.currency + '_' + request.resource.data.category
+        && request.resource.data.amountMinor is int
+        && request.resource.data.amountMinor > 0
+        && request.resource.data.amountMinor <= 999999999999999;
+    }
   }
 }

@@ -175,5 +175,48 @@
   },
   "passwordRuleLength": "At least 8 characters",
   "passwordRuleMatch": "Passwords match",
-  "verifyHint": "Can't find the email? Check your spam or junk folder."
+  "verifyHint": "Can't find the email? Check your spam or junk folder.",
+  "budgetThisMonth": "Monthly budgets in {currency}",
+  "@budgetThisMonth": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAdd": "Add budget",
+  "budgetEmpty": "No budgets yet",
+  "budgetAll": "All spending",
+  "budgetLimit": "Monthly limit",
+  "budgetInvalid": "Enter an amount above zero",
+  "budgetSpent": "{spent} of {limit} ({percent}%)",
+  "@budgetSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "{amount} over budget",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
