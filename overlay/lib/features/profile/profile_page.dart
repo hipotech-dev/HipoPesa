@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_router.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_page.dart';
+import '../../shared/widgets/ui.dart';
 import '../auth/application/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/domain/auth_models.dart';
@@ -62,6 +64,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return AppPage(
       title: l10n.navProfile,
+      maxWidth: 720,
       children: [
         Card(
           child: Padding(
@@ -71,6 +74,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const IconBadge(icon: Icons.person_outline, size: 56),
+                  const SizedBox(height: Space.md),
                   Text(user?.email ?? '', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   if (user?.emailVerified ?? false) ...[
                     const SizedBox(height: 4),
@@ -90,11 +95,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     validator: (v) => validateRequired(l10n, v),
                   ),
                   const SizedBox(height: 16),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-                    ),
+                  if (_error != null) StatusBanner(text: _error!),
                   FilledButton(
                     onPressed: _busy ? null : _save,
                     child: _busy
@@ -124,7 +125,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ),
         OutlinedButton.icon(
           onPressed: () => ref.read(authRepositoryProvider).signOut(),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
           icon: const Icon(Icons.logout),
           label: Text(l10n.signOut),
         ),

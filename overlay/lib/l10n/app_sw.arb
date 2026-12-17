@@ -152,5 +152,18 @@
   "saveError": "Imeshindwa kuhifadhi. Tafadhali jaribu tena.",
   "defaultCurrencySetting": "Sarafu chaguo-msingi",
   "addIncome": "Ongeza mapato",
-  "addExpense": "Ongeza matumizi"
+  "addExpense": "Ongeza matumizi",
+  "greeting": "Karibu tena, {name}",
+  "greetingPlain": "Huu ni muhtasari wa pesa zako",
+  "overviewGroup": "Muhtasari",
+  "moneyGroup": "Usimamizi wa pesa",
+  "insightsGroup": "Maarifa",
+  "personalGroup": "Binafsi",
+  "collapseSidebar": "Kunja menyu",
+  "expandSidebar": "Panua menyu",
+  "last6Months": "Miezi 6 iliyopita",
+  "quickActions": "Vitendo vya haraka",
+  "sortBy": "Panga kwa",
+  "yourAccounts": "Akaunti zako",
+  "accountMenu": "Menyu ya akaunti"
 }

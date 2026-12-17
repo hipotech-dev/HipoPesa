@@ -90,7 +90,6 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
         const SizedBox(height: 8),
         OutlinedButton(
           onPressed: _busy ? null : _resend,
-          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
           child: Text(l10n.resendEmail),
         ),
         const SizedBox(height: 8),

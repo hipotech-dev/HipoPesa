@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' show CurveTween, FadeTransition, Offset, SlideTransition, Tween;
 
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/domain/auth_models.dart';
@@ -20,6 +21,7 @@ import '../../features/reports/reports_page.dart';
 import '../../features/settings/settings_page.dart';
 import '../../features/transactions/transactions_page.dart';
 import '../../shared/widgets/app_shell.dart';
+import '../theme/app_tokens.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -78,7 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.forgotPassword, builder: (context, state) => const ForgotPasswordPage()),
       GoRoute(path: AppRoutes.verifyEmail, builder: (context, state) => const VerifyEmailPage()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        builder: (context, state, shell) => AppShell(location: state.matchedLocation, child: shell),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.home, builder: (context, state) => const HomePage())]),
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.transactions, builder: (context, state) => const TransactionsPage())]),
@@ -87,23 +89,69 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.profile, builder: (context, state) => const ProfilePage())]),
         ],
       ),
-      GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsPage()),
-      GoRoute(path: AppRoutes.accounts, builder: (context, state) => const AccountsPage()),
-      GoRoute(path: AppRoutes.newAccount, builder: (context, state) => const AccountFormPage()),
+      GoRoute(
+        path: AppRoutes.settings,
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: const SettingsPage()),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.accounts,
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: const AccountsPage()),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.newAccount,
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: const AccountFormPage()),
+        ),
+      ),
       GoRoute(
         path: '/accounts/:id',
-        builder: (context, state) => AccountFormPage(accountId: state.pathParameters['id']),
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: AccountFormPage(accountId: state.pathParameters['id'])),
+        ),
       ),
       GoRoute(
         path: AppRoutes.newTransaction,
-        builder: (context, state) => TransactionFormPage(
-          initialType: enumFromName(TxType.values, state.uri.queryParameters['type'], TxType.expense),
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: TransactionFormPage(
+            initialType: enumFromName(TxType.values, state.uri.queryParameters['type'], TxType.expense),
+          )),
         ),
       ),
       GoRoute(
         path: '/transactions/:id',
-        builder: (context, state) => TransactionFormPage(transactionId: state.pathParameters['id']),
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: TransactionFormPage(transactionId: state.pathParameters['id'])),
+        ),
       ),
     ],
   );
 });
+
+/// Short fade and lift between pages, skipped when the user asks for less motion.
+CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      transitionDuration: Motion.medium,
+      reverseTransitionDuration: Motion.fast,
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (Motion.reduced(context)) return child;
+        final curved = animation.drive(CurveTween(curve: Motion.curve));
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: curved.drive(Tween(begin: const Offset(0, 0.02), end: Offset.zero)),
+            child: child,
+          ),
+        );
+      },
+    );
