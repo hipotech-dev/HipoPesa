@@ -1,0 +1,34 @@
+name: Deploy web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create project, analyze and test
+        run: bash ./setup.sh
+      - name: Write Firebase config
+        env:
+          DEV_JSON: ${{ secrets.DEV_JSON }}
+        run: |
+          mkdir -p hipopesa/env
+          printf '%s' "$DEV_JSON" > hipopesa/env/dev.json
+          jq -e '.FIREBASE_API_KEY != "" and .FIREBASE_APP_ID != "" and .FIREBASE_MESSAGING_SENDER_ID != "" and .FIREBASE_PROJECT_ID != ""' hipopesa/env/dev.json > /dev/null \
+            || { echo "DEV_JSON secret is missing or incomplete"; exit 1; }
+      - name: Build web app
+        working-directory: hipopesa
+        run: flutter build web --release --dart-define-from-file=env/dev.json
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: hipopesa
+          channelId: live
+          entryPoint: hipopesa
