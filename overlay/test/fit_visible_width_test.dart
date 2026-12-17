@@ -9,7 +9,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(MaterialApp(
-      builder: (context, child) => FitVisibleWidth(measure: (_, __) => 402, child: child!),
+      builder: (context, child) => FitVisibleWidth(measure: (width, height) => 402, child: child!),
       home: const SizedBox.expand(key: Key('page')),
     ));
 
