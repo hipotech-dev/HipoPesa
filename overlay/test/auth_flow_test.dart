@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hipopesa/app.dart';
 import 'package:hipopesa/core/router/app_router.dart';
 import 'package:hipopesa/features/auth/domain/auth_models.dart';
+import 'package:hipopesa/shared/widgets/language_toggle.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_auth_repository.dart';
@@ -79,7 +80,8 @@ void main() {
   testWidgets('language can be switched on the sign-in screen without losing input', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     await tester.enterText(field(0), 'amina@example.com');
-    await tapAndSettle(tester, find.widgetWithText(TextButton, 'Kiswahili'));
+    await tapAndSettle(tester, find.byType(LanguageToggle));
+    await tapAndSettle(tester, find.widgetWithText(MenuItemButton, 'Kiswahili'));
     expect(find.text('Karibu tena'), findsOneWidget);
     expect(find.text('amina@example.com'), findsOneWidget);
   });

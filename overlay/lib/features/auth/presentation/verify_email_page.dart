@@ -81,6 +81,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     return AuthScaffold(
       title: l10n.verifyTitle,
       subtitle: l10n.verifyBody(email),
+      icon: Icons.mark_email_unread_outlined,
       children: [
         if (_message != null) InlineMessage(text: _message!, isError: _messageIsError),
         FilledButton(
@@ -88,10 +89,15 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
           child: BusyLabel(busy: _busy, label: l10n.verifiedContinue),
         ),
         const SizedBox(height: 8),
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed: _busy ? null : _resend,
-          child: Text(l10n.resendEmail),
+          icon: const Icon(Icons.send_outlined, size: 20),
+          label: Text(l10n.resendEmail),
         ),
+        const SizedBox(height: 16),
+        Text(l10n.verifyHint, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 16),
+        const Divider(),
         const SizedBox(height: 8),
         TextButton(
           onPressed: () => ref.read(authRepositoryProvider).signOut(),

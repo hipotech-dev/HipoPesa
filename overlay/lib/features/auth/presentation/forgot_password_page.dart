@@ -54,6 +54,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     return AuthScaffold(
       title: l10n.resetTitle,
       subtitle: l10n.resetIntro,
+      icon: Icons.lock_reset,
       children: [
         Form(
           key: _formKey,
@@ -66,7 +67,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
-                decoration: InputDecoration(labelText: l10n.email),
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  prefixIcon: const Icon(Icons.mail_outline, size: 20),
+                ),
                 validator: (v) => validateEmail(l10n, v),
               ),
               const SizedBox(height: 24),

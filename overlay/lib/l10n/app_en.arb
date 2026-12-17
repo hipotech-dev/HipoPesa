@@ -172,5 +172,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "passwordRuleLength": "At least 8 characters",
+  "passwordRuleMatch": "Passwords match",
+  "verifyHint": "Can't find the email? Check your spam or junk folder."
 }
