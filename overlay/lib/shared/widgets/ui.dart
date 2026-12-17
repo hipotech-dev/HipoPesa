@@ -21,7 +21,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: [
           Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-          if (action != null) action!,
+          ?action,
         ],
       );
 }
