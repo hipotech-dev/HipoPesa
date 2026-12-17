@@ -168,5 +168,48 @@
   "accountMenu": "Menyu ya akaunti",
   "passwordRuleLength": "Angalau herufi 8",
   "passwordRuleMatch": "Nywila zinafanana",
-  "verifyHint": "Huoni barua pepe? Angalia folda ya barua taka (spam)."
+  "verifyHint": "Huoni barua pepe? Angalia folda ya barua taka (spam).",
+  "budgetThisMonth": "Bajeti za mwezi kwa {currency}",
+  "@budgetThisMonth": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAdd": "Ongeza bajeti",
+  "budgetEmpty": "Bado hakuna bajeti",
+  "budgetAll": "Matumizi yote",
+  "budgetLimit": "Kikomo cha mwezi",
+  "budgetInvalid": "Weka kiasi kinachozidi sifuri",
+  "budgetSpent": "{spent} kati ya {limit} ({percent}%)",
+  "@budgetSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetLeft": "Imebaki {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "Umezidi bajeti kwa {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
