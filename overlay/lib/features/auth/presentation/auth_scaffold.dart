@@ -32,10 +32,8 @@ class AuthScaffold extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: desktop
-                            ? const SizedBox.shrink()
-                            : const Align(alignment: Alignment.centerLeft, child: BrandLogo(size: 36)),
+                      const Expanded(
+                        child: Align(alignment: Alignment.centerLeft, child: BrandLogo(size: 44)),
                       ),
                       const LanguageToggle(),
                     ],
@@ -68,7 +66,6 @@ class AuthScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const BrandLogo(size: 44, onDark: true),
                   const Spacer(),
                   Text(
                     l10n.welcomeHeadline,
