@@ -10,6 +10,10 @@ import '../../features/auth/presentation/register_page.dart';
 import '../../features/auth/presentation/splash_page.dart';
 import '../../features/auth/presentation/verify_email_page.dart';
 import '../../features/budgets/budgets_page.dart';
+import '../../features/finance/domain/finance_models.dart';
+import '../../features/finance/presentation/account_form_page.dart';
+import '../../features/finance/presentation/accounts_page.dart';
+import '../../features/finance/presentation/transaction_form_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/profile/profile_page.dart';
 import '../../features/reports/reports_page.dart';
@@ -30,6 +34,12 @@ abstract final class AppRoutes {
   static const reports = '/reports';
   static const profile = '/profile';
   static const settings = '/settings';
+
+  static const accounts = '/accounts';
+  static const newAccount = '/accounts/new';
+  static String account(String id) => '/accounts/$id';
+  static const newTransaction = '/transactions/new';
+  static String transaction(String id) => '/transactions/$id';
 
   static const publicPaths = {login, register, forgotPassword};
 }
@@ -78,6 +88,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsPage()),
+      GoRoute(path: AppRoutes.accounts, builder: (context, state) => const AccountsPage()),
+      GoRoute(path: AppRoutes.newAccount, builder: (context, state) => const AccountFormPage()),
+      GoRoute(
+        path: '/accounts/:id',
+        builder: (context, state) => AccountFormPage(accountId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AppRoutes.newTransaction,
+        builder: (context, state) => TransactionFormPage(
+          initialType: enumFromName(TxType.values, state.uri.queryParameters['type'], TxType.expense),
+        ),
+      ),
+      GoRoute(
+        path: '/transactions/:id',
+        builder: (context, state) => TransactionFormPage(transactionId: state.pathParameters['id']),
+      ),
     ],
   );
 });

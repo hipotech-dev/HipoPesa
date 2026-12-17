@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/settings_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../finance/domain/money.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -45,6 +46,21 @@ class SettingsPage extends ConsumerWidget {
                   ],
                   selected: {settings.themeMode},
                   onSelectionChanged: (s) => controller.setThemeMode(s.first),
+                ),
+                const SizedBox(height: 32),
+                Text(l10n.defaultCurrencySetting, style: titleStyle),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final c in supportedCurrencies)
+                      ChoiceChip(
+                        label: Text(c.code),
+                        selected: settings.defaultCurrency == c.code,
+                        onSelected: (_) => controller.setDefaultCurrency(c.code),
+                      ),
+                  ],
                 ),
               ],
             ),

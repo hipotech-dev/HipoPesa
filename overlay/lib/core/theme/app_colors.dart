@@ -18,4 +18,8 @@ abstract final class AppColors {
   static const secondaryText = Color(0xFF8B98A9);
   /// Darker variant used on light surfaces to keep WCAG AA contrast.
   static const secondaryTextOnLight = Color(0xFF5B6878);
+
+  /// Text-safe variants of income/expense colours (the brand colours are too light on white).
+  static Color incomeText(Brightness b) => b == Brightness.dark ? income : const Color(0xFF0B7A58);
+  static Color expenseText(Brightness b) => b == Brightness.dark ? expense : const Color(0xFFB3363E);
 }

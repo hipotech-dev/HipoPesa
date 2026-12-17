@@ -108,6 +108,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ),
         Card(
           child: ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: Text(l10n.accounts),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.accounts),
+          ),
+        ),
+        Card(
+          child: ListTile(
             leading: const Icon(Icons.settings_outlined),
             title: Text(l10n.settings),
             trailing: const Icon(Icons.chevron_right),

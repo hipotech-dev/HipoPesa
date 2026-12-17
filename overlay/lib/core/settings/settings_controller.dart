@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Must be overridden in main() (and in tests) with a loaded instance.
@@ -8,17 +8,22 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 );
 
 class SettingsState {
-  const SettingsState({required this.themeMode, required this.locale});
+  const SettingsState({required this.themeMode, required this.locale, required this.defaultCurrency});
   final ThemeMode themeMode;
   final Locale locale;
+  final String defaultCurrency;
 
-  SettingsState copyWith({ThemeMode? themeMode, Locale? locale}) =>
-      SettingsState(themeMode: themeMode ?? this.themeMode, locale: locale ?? this.locale);
+  SettingsState copyWith({ThemeMode? themeMode, Locale? locale, String? defaultCurrency}) => SettingsState(
+        themeMode: themeMode ?? this.themeMode,
+        locale: locale ?? this.locale,
+        defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+      );
 }
 
 class SettingsController extends Notifier<SettingsState> {
   static const _themeKey = 'settings.themeMode';
   static const _localeKey = 'settings.locale';
+  static const _currencyKey = 'settings.currency';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -30,6 +35,7 @@ class SettingsController extends Notifier<SettingsState> {
     return SettingsState(
       themeMode: ThemeMode.values.firstWhere((m) => m.name == themeName, orElse: () => ThemeMode.system),
       locale: Locale(localeCode == 'sw' ? 'sw' : 'en'),
+      defaultCurrency: prefs.getString(_currencyKey) ?? 'TZS',
     );
   }
 
@@ -43,6 +49,13 @@ class SettingsController extends Notifier<SettingsState> {
   Future<void> setLocale(Locale locale) async {
     state = state.copyWith(locale: locale);
     await _prefs.setString(_localeKey, locale.languageCode);
+  }
+
+  /// Only changes what new accounts default to and which currency the dashboard
+  /// totals. It never converts existing amounts.
+  Future<void> setDefaultCurrency(String currency) async {
+    state = state.copyWith(defaultCurrency: currency);
+    await _prefs.setString(_currencyKey, currency);
   }
 }
 
