@@ -16,8 +16,9 @@ Future<FakeAuthRepository> pumpApp(
   WidgetTester tester, {
   FakeAuthRepository? auth,
   InMemoryFinanceRepository? finance,
+  Size size = const Size(800, 1400),
 }) async {
-  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);

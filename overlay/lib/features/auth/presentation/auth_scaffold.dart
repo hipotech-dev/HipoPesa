@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/brand_logo.dart';
+import '../../../shared/widgets/ui.dart';
 import '../../../shared/widgets/language_toggle.dart';
 
 /// Shared layout for sign-in, registration, reset and verification screens.
@@ -13,38 +17,75 @@ class AuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+    final l10n = AppLocalizations.of(context);
+    final desktop = Breakpoints.isDesktop(context);
+
+    final form = SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Space.xl),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: FadeIn(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(alignment: Alignment.centerRight, child: LanguageToggle()),
-                  const SizedBox(height: 8),
-                  Text(
-                    AppLocalizations.of(context).appName,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: theme.colorScheme.primary,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: desktop
+                            ? const SizedBox.shrink()
+                            : const Align(alignment: Alignment.centerLeft, child: BrandLogo(size: 36)),
+                      ),
+                      const LanguageToggle(),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: Space.xxl),
+                  Text(title, style: theme.textTheme.headlineMedium),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.sm),
                     Text(subtitle!, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: Space.xl),
                   ...children,
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+
+    if (!desktop) return Scaffold(body: form);
+
+    return Scaffold(
+      body: Row(
+        children: [
+          Expanded(
+            child: Container(
+              color: AppColors.navy,
+              padding: const EdgeInsets.all(56),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const BrandLogo(size: 44, onDark: true),
+                  const Spacer(),
+                  Text(
+                    l10n.welcomeHeadline,
+                    style: theme.textTheme.headlineMedium?.copyWith(color: AppColors.white, fontSize: 40, height: 1.15),
+                  ),
+                  const SizedBox(height: Space.lg),
+                  Text(
+                    l10n.welcomeBody,
+                    style: theme.textTheme.bodyLarge?.copyWith(color: const Color(0xB3FFFFFF)),
+                  ),
+                  const Spacer(),
+                ],
+              ),
+            ),
+          ),
+          Expanded(child: form),
+        ],
       ),
     );
   }
@@ -67,11 +108,5 @@ class InlineMessage extends StatelessWidget {
   final bool isError;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Text(text, style: TextStyle(color: isError ? scheme.error : scheme.primary, fontWeight: FontWeight.w600)),
-    );
-  }
+  Widget build(BuildContext context) => StatusBanner(text: text, isError: isError);
 }

@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_router.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/async_body.dart';
+import '../../shared/widgets/ui.dart';
 import '../finance/application/finance_providers.dart';
 import '../finance/domain/finance_calculator.dart';
 import '../finance/domain/finance_models.dart';
@@ -43,18 +45,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     final theme = Theme.of(context);
 
     if (data.accounts.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.needAccountFirst),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: () => context.push(AppRoutes.newAccount), child: Text(l10n.addAccount)),
-            ],
-          ),
-        ),
+      return EmptyState(
+        icon: Icons.account_balance_wallet_outlined,
+        title: l10n.needAccountFirst,
+        action: FilledButton(onPressed: () => context.push(AppRoutes.newAccount), child: Text(l10n.addAccount)),
       );
     }
 
@@ -62,24 +56,74 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       filterTransactions(data.transactions, query: _query, type: _type, accountId: _accountId),
       _sort,
     );
+    final sorts = {
+      TxSort.newest: l10n.sortNewest,
+      TxSort.oldest: l10n.sortOldest,
+      TxSort.highest: l10n.sortHighest,
+      TxSort.lowest: l10n.sortLowest,
+    };
+    // Date headings only make sense when the list is in date order.
+    final grouped = _sort == TxSort.newest || _sort == TxSort.oldest;
+    final days = <DateTime, List<MoneyTransaction>>{};
+    if (grouped) {
+      for (final t in filtered) {
+        final d = t.occurredAt;
+        days.putIfAbsent(DateTime(d.year, d.month, d.day), () => []).add(t);
+      }
+    }
+
+    Widget list(List<MoneyTransaction> items) => Card(
+          child: Column(
+            children: [
+              for (final t in items)
+                TxTile(
+                  tx: t,
+                  showDate: !grouped,
+                  accountName: data.accountById(t.accountId)?.name ?? '',
+                  toAccountName: data.accountById(t.toAccountId)?.name,
+                  onTap: () => context.push(AppRoutes.transaction(t.id)),
+                ),
+            ],
+          ),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.icon(
-          onPressed: () => context.push(AppRoutes.newTransaction),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.addTransaction),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            onPressed: () => context.push(AppRoutes.newTransaction),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.addTransaction),
+          ),
         ),
-        const SizedBox(height: 16),
-        TextField(
-          onChanged: (v) => setState(() => _query = v),
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l10n.searchHint),
+        const SizedBox(height: Space.lg),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                onChanged: (v) => setState(() => _query = v),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l10n.searchHint),
+              ),
+            ),
+            const SizedBox(width: Space.sm),
+            PopupMenuButton<TxSort>(
+              tooltip: l10n.sortBy,
+              icon: const Icon(Icons.sort),
+              initialValue: _sort,
+              onSelected: (s) => setState(() => _sort = s),
+              itemBuilder: (context) => [
+                for (final e in sorts.entries) PopupMenuItem(value: e.key, child: Text(e.value)),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: Space.sm,
+          runSpacing: Space.sm,
           children: [
             ChoiceChip(label: Text(l10n.filterAll), selected: _type == null, onSelected: (_) => setState(() => _type = null)),
             for (final t in TxType.values)
@@ -91,12 +135,16 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
           ],
         ),
         if (data.accounts.length > 1) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: Space.sm,
+            runSpacing: Space.sm,
             children: [
-              ChoiceChip(label: Text(l10n.filterAll), selected: _accountId == null, onSelected: (_) => setState(() => _accountId = null)),
+              ChoiceChip(
+                label: Text(l10n.filterAll),
+                selected: _accountId == null,
+                onSelected: (_) => setState(() => _accountId = null),
+              ),
               for (final a in data.accounts)
                 ChoiceChip(
                   label: Text(a.name),
@@ -106,51 +154,21 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             ],
           ),
         ],
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (sort, label) in [
-              (TxSort.newest, l10n.sortNewest),
-              (TxSort.oldest, l10n.sortOldest),
-              (TxSort.highest, l10n.sortHighest),
-              (TxSort.lowest, l10n.sortLowest),
-            ])
-              ChoiceChip(label: Text(label), selected: _sort == sort, onSelected: (_) => setState(() => _sort = sort)),
-          ],
-        ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.lg),
         if (data.transactions.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.noTransactionsTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  Text(l10n.noTransactionsBody),
-                ],
-              ),
-            ),
-          )
+          EmptyState(icon: Icons.receipt_long_outlined, title: l10n.noTransactionsTitle, body: l10n.noTransactionsBody)
         else if (filtered.isEmpty)
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.noMatches))
+          EmptyState(icon: Icons.search_off, title: l10n.noMatches)
+        else if (!grouped)
+          list(filtered)
         else
-          Card(
-            child: Column(
-              children: [
-                for (final t in filtered)
-                  TxTile(
-                    tx: t,
-                    accountName: data.accountById(t.accountId)?.name ?? '',
-                    toAccountName: data.accountById(t.toAccountId)?.name,
-                    onTap: () => context.push(AppRoutes.transaction(t.id)),
-                  ),
-              ],
+          for (final day in days.entries) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, Space.sm),
+              child: Text(formatDate(context, day.key), style: theme.textTheme.titleSmall),
             ),
-          ),
+            list(day.value),
+          ],
       ],
     );
   }

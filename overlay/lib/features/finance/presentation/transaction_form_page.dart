@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/async_body.dart';
+import '../../../shared/widgets/ui.dart';
 import '../application/finance_providers.dart';
 import '../data/finance_repository.dart';
 import '../domain/default_categories.dart';
@@ -183,17 +185,13 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     final messenger = ScaffoldMessenger.of(context);
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.deleteTransactionConfirm),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.delete)),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: l10n.deleteTransactionConfirm,
+      cancelLabel: l10n.cancel,
+      deleteLabel: l10n.delete,
     );
-    if (confirmed != true) return;
+    if (!confirmed || !mounted) return;
     try {
       await ref.read(financeRepositoryProvider).deleteTransaction(uid, _id);
       messenger.showSnackBar(SnackBar(content: Text(l10n.transactionDeleted)));
@@ -211,12 +209,12 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     if (data != null) _hydrate(data);
 
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? l10n.editTransaction : l10n.addTransaction)),
+      appBar: AppBar(automaticallyImplyLeading: false, leading: const HomeBackButton(), title: Text(_editing ? l10n.editTransaction : l10n.addTransaction)),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: const BoxConstraints(maxWidth: 640),
             child: AsyncBody(
               value: finance,
               builder: (context, data) => data.accounts.isEmpty ? _needAccount(context, l10n) : _form(context, l10n, data),
@@ -365,10 +363,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ),
             const SizedBox(height: 16),
             if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Text(_error!, style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600)),
-              ),
+              StatusBanner(text: _error!),
             FilledButton(
               onPressed: _busy ? null : () => _save(data),
               child: _busy

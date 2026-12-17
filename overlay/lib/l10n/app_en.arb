@@ -152,5 +152,25 @@
   "saveError": "Couldn't save. Please try again.",
   "defaultCurrencySetting": "Default currency",
   "addIncome": "Add income",
-  "addExpense": "Add expense"
+  "addExpense": "Add expense",
+  "greeting": "Welcome back, {name}",
+  "greetingPlain": "Here's your money at a glance",
+  "overviewGroup": "Overview",
+  "moneyGroup": "Money management",
+  "insightsGroup": "Insights",
+  "personalGroup": "Personal",
+  "collapseSidebar": "Collapse sidebar",
+  "expandSidebar": "Expand sidebar",
+  "last6Months": "Last 6 months",
+  "quickActions": "Quick actions",
+  "sortBy": "Sort by",
+  "yourAccounts": "Your accounts",
+  "accountMenu": "Account menu",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
