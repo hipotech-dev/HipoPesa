@@ -165,5 +165,8 @@
   "quickActions": "Vitendo vya haraka",
   "sortBy": "Panga kwa",
   "yourAccounts": "Akaunti zako",
-  "accountMenu": "Menyu ya akaunti"
+  "accountMenu": "Menyu ya akaunti",
+  "passwordRuleLength": "Angalau herufi 8",
+  "passwordRuleMatch": "Nywila zinafanana",
+  "verifyHint": "Huoni barua pepe? Angalia folda ya barua taka (spam)."
 }

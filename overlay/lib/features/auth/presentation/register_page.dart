@@ -24,7 +24,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
-  bool _obscure = true;
   String? _error;
 
   @override
@@ -72,7 +71,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 textCapitalization: TextCapitalization.words,
                 autofillHints: const [AutofillHints.name],
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.fullName),
+                decoration: InputDecoration(
+                  labelText: l10n.fullName,
+                  prefixIcon: const Icon(Icons.person_outline, size: 20),
+                ),
                 validator: (v) => validateRequired(l10n, v),
               ),
               const SizedBox(height: 16),
@@ -81,33 +83,34 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.email),
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  prefixIcon: const Icon(Icons.mail_outline, size: 20),
+                ),
                 validator: (v) => validateEmail(l10n, v),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              PasswordField(
                 controller: _password,
-                obscureText: _obscure,
-                autofillHints: const [AutofillHints.newPassword],
+                label: l10n.password,
+                autofillHint: AutofillHints.newPassword,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.password,
-                  suffixIcon: IconButton(
-                    tooltip: _obscure ? l10n.showPassword : l10n.hidePassword,
-                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
-                ),
+                onChanged: (_) => setState(() {}),
                 validator: (v) => validateNewPassword(l10n, v),
               ),
+              RequirementRow(met: _password.text.length >= 8, label: l10n.passwordRuleLength),
               const SizedBox(height: 16),
-              TextFormField(
+              PasswordField(
                 controller: _confirm,
-                obscureText: _obscure,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _submit(),
-                decoration: InputDecoration(labelText: l10n.confirmPassword),
+                label: l10n.confirmPassword,
+                autofillHint: AutofillHints.newPassword,
+                onSubmitted: _submit,
+                onChanged: (_) => setState(() {}),
                 validator: (v) => (v ?? '') != _password.text ? l10n.passwordsDoNotMatch : null,
+              ),
+              RequirementRow(
+                met: _confirm.text.isNotEmpty && _confirm.text == _password.text,
+                label: l10n.passwordRuleMatch,
               ),
               const SizedBox(height: 24),
               if (_error != null) InlineMessage(text: _error!, isError: true),
