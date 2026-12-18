@@ -218,5 +218,73 @@
         "type": "String"
       }
     }
+  },
+  "reportsSubtitle": "Statements from your recorded transactions",
+  "periodHeading": "Period",
+  "presetToday": "Today",
+  "presetYesterday": "Yesterday",
+  "presetLast7": "Last 7 days",
+  "presetLast30": "Last 30 days",
+  "presetThisWeek": "This week",
+  "presetLastWeek": "Last week",
+  "presetLastMonth": "Last month",
+  "presetThisYear": "This year",
+  "presetLastYear": "Last year",
+  "presetCustom": "Custom range",
+  "pickDateRange": "Change dates",
+  "customRangeNeeded": "Choose a start and end date to see your statement.",
+  "allAccounts": "All accounts",
+  "reportCurrencyNote": "Statements show one currency at a time. Amounts are never converted.",
+  "noTxInPeriod": "No transactions in this period.",
+  "statementPreview": "Statement preview",
+  "previewStatement": "Preview statement",
+  "downloadPdf": "Download PDF",
+  "exportCsv": "Export CSV",
+  "exportExcelCsv": "Excel CSV",
+  "shareStatement": "Share",
+  "printStatement": "Print",
+  "exportFailed": "Couldn't create the file. Please try again.",
+  "shareFallback": "Sharing isn't available in this browser, so the file was downloaded instead.",
+  "printFailed": "Couldn't open printing. Try downloading the PDF instead.",
+  "stmtTitle": "Account statement",
+  "stmtPreparedFor": "Prepared for",
+  "stmtGeneratedOn": "Generated on",
+  "stmtSummary": "Summary",
+  "stmtTotalIncome": "Total income",
+  "stmtTotalExpenses": "Total expenses",
+  "stmtTransfersNet": "Net transfers",
+  "stmtClosingBalance": "Closing balance",
+  "stmtTransactions": "Transactions",
+  "stmtTime": "Time",
+  "stmtDescription": "Description",
+  "stmtType": "Type",
+  "stmtBalance": "Balance",
+  "stmtTotals": "Totals",
+  "stmtSpendingByCategory": "Spending by category",
+  "stmtIncomeBreakdown": "Income breakdown",
+  "stmtDailyTotals": "Daily totals",
+  "stmtBudgetPerformance": "Budget performance",
+  "stmtBudgetSpent": "Spent in period",
+  "stmtBudgetRemaining": "Remaining",
+  "stmtSavingsSummary": "Savings accounts",
+  "stmtDisclaimer": "Balances are calculated from the transactions recorded in HipoPesa. They are not confirmed by any bank or mobile money provider.",
+  "exportReady": "{name} is ready.",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtPageOf": "Page {page} of {pages}",
+  "@stmtPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
   }
 }
