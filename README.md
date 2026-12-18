@@ -43,3 +43,28 @@ The rules have not been run against the emulator yet; that test is part of Miles
 ### Not in Milestone 3 yet
 Custom categories (the built-in English/Kiswahili categories are used), recurring transactions,
 receipts, refunds/adjustments, pagination, and offline persistence settings.
+
+## Milestone 6 - Reports and statements
+Reports tab: pick a period (today, yesterday, last 7/30 days, this/last week, this/last month,
+this/last year, or any custom start and end date), a currency and one account or all accounts.
+The summary, on-screen preview, PDF and CSV are all built from one `Statement` object
+(`lib/features/reports/domain/statement.dart`), so the figures cannot disagree. Statements use
+only saved accounts and transactions.
+
+- Opening = account opening balances + all transactions before the period. Closing = opening +
+  income - expenses + net transfers. Net cash flow = income - expenses.
+- With all accounts selected, transfers net to zero and never count as income or expenses. With
+  one account selected they appear as a separate transfer column.
+- Time rules: device local time, midnight boundaries, both end dates included, weeks Monday-Sunday,
+  "last 7/30 days" include today.
+- Budget performance appears only for a range inside one month with all accounts selected (budgets
+  are monthly limits). Savings summary lists accounts of type Savings.
+- Exports: PDF (A4, page numbers, repeating table header), CSV (table only) and Excel CSV (UTF-8
+  BOM, `sep=,` hint and a summary block). CSV amounts are plain numbers; text cells starting with
+  `= + - @` are prefixed with an apostrophe so spreadsheets do not run them as formulas.
+- Share uses the browser share sheet where it supports files, otherwise the file downloads.
+  Print opens the browser print dialog for the PDF.
+- Statements show one currency at a time and never convert between currencies.
+
+Run `./setup.sh` again to add the `pdf`, `printing` and `web` packages, then `flutter gen-l10n`.
+Not covered yet: refunds/adjustments, savings goals (Milestone 5), and a scheduled monthly report.

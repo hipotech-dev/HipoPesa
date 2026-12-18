@@ -211,5 +211,73 @@
         "type": "String"
       }
     }
+  },
+  "reportsSubtitle": "Taarifa kutokana na miamala uliyorekodi",
+  "periodHeading": "Kipindi",
+  "presetToday": "Leo",
+  "presetYesterday": "Jana",
+  "presetLast7": "Siku 7 zilizopita",
+  "presetLast30": "Siku 30 zilizopita",
+  "presetThisWeek": "Wiki hii",
+  "presetLastWeek": "Wiki iliyopita",
+  "presetLastMonth": "Mwezi uliopita",
+  "presetThisYear": "Mwaka huu",
+  "presetLastYear": "Mwaka uliopita",
+  "presetCustom": "Kipindi maalum",
+  "pickDateRange": "Badilisha tarehe",
+  "customRangeNeeded": "Chagua tarehe ya kuanza na ya kumaliza ili uone taarifa yako.",
+  "allAccounts": "Akaunti zote",
+  "reportCurrencyNote": "Taarifa huonyesha sarafu moja kwa wakati mmoja. Kiasi hakibadilishwi kati ya sarafu.",
+  "noTxInPeriod": "Hakuna miamala katika kipindi hiki.",
+  "statementPreview": "Mwonekano wa taarifa",
+  "previewStatement": "Angalia taarifa",
+  "downloadPdf": "Pakua PDF",
+  "exportCsv": "Hamisha CSV",
+  "exportExcelCsv": "CSV ya Excel",
+  "shareStatement": "Shiriki",
+  "printStatement": "Chapisha",
+  "exportFailed": "Imeshindwa kutengeneza faili. Tafadhali jaribu tena.",
+  "shareFallback": "Kushiriki hakupatikani kwenye kivinjari hiki, kwa hiyo faili imepakuliwa.",
+  "printFailed": "Imeshindwa kufungua uchapishaji. Jaribu kupakua PDF badala yake.",
+  "stmtTitle": "Taarifa ya Fedha",
+  "stmtPreparedFor": "Imeandaliwa kwa",
+  "stmtGeneratedOn": "Imetolewa tarehe",
+  "stmtSummary": "Muhtasari",
+  "stmtTotalIncome": "Jumla ya mapato",
+  "stmtTotalExpenses": "Jumla ya matumizi",
+  "stmtTransfersNet": "Uhamisho (jumla)",
+  "stmtClosingBalance": "Salio la mwisho",
+  "stmtTransactions": "Miamala",
+  "stmtTime": "Muda",
+  "stmtDescription": "Maelezo",
+  "stmtType": "Aina",
+  "stmtBalance": "Salio",
+  "stmtTotals": "Jumla",
+  "stmtSpendingByCategory": "Matumizi kwa kundi",
+  "stmtIncomeBreakdown": "Mchanganuo wa mapato",
+  "stmtDailyTotals": "Jumla za kila siku",
+  "stmtBudgetPerformance": "Utendaji wa bajeti",
+  "stmtBudgetSpent": "Yaliyotumika kwenye kipindi",
+  "stmtBudgetRemaining": "Kilichobaki",
+  "stmtSavingsSummary": "Akaunti za akiba",
+  "stmtDisclaimer": "Salio huhesabiwa kutokana na miamala iliyorekodiwa kwenye HipoPesa. Halijathibitishwa na benki wala mtoa huduma wa pesa kwa simu.",
+  "exportReady": "{name} iko tayari.",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtPageOf": "Ukurasa {page} kati ya {pages}",
+  "@stmtPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
   }
 }
