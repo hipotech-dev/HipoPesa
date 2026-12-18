@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hipopesa/shared/layout/fit_visible_width.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/test_app.dart';
+
 void main() {
-  testWidgets('narrows the app when the canvas is wider than the screen', (tester) async {
+  testApp('narrows the app when the canvas is wider than the screen', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(428, 874);
     addTearDown(tester.view.reset);

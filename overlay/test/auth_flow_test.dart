@@ -39,12 +39,12 @@ void main() {
     });
   });
 
-  testWidgets('signed-out user lands on the sign-in screen', (tester) async {
+  testApp('signed-out user lands on the sign-in screen', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('protected routes redirect to sign-in when signed out', (tester) async {
+  testApp('protected routes redirect to sign-in when signed out', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     final container = ProviderScope.containerOf(tester.element(find.byType(HipoPesaApp)));
     container.read(routerProvider).go(AppRoutes.transactions);
@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('sign-in validates the email field', (tester) async {
+  testApp('sign-in validates the email field', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     await tester.enterText(field(0), 'not-an-email');
     await tester.enterText(field(1), 'secret123');
@@ -60,7 +60,7 @@ void main() {
     expect(find.text('Enter a valid email address.'), findsOneWidget);
   });
 
-  testWidgets('wrong credentials show a clear message', (tester) async {
+  testApp('wrong credentials show a clear message', (tester) async {
     final repo = FakeAuthRepository()..failNextWith = AuthFailure.invalidCredentials;
     await pumpApp(tester, auth: repo);
     await tester.enterText(field(0), 'amina@example.com');
@@ -69,7 +69,7 @@ void main() {
     expect(find.text('Incorrect email or password.'), findsOneWidget);
   });
 
-  testWidgets('successful sign-in opens the app', (tester) async {
+  testApp('successful sign-in opens the app', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     await tester.enterText(field(0), 'amina@example.com');
     await tester.enterText(field(1), 'secret123');
@@ -77,7 +77,7 @@ void main() {
     expect(find.text('Take Control of Your Money.'), findsOneWidget);
   });
 
-  testWidgets('language can be switched on the sign-in screen without losing input', (tester) async {
+  testApp('language can be switched on the sign-in screen without losing input', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     await tester.enterText(field(0), 'amina@example.com');
     await tapAndSettle(tester, find.byType(LanguageToggle));
@@ -86,7 +86,7 @@ void main() {
     expect(find.text('amina@example.com'), findsOneWidget);
   });
 
-  testWidgets('registration sends a verification email and shows the verify screen', (tester) async {
+  testApp('registration sends a verification email and shows the verify screen', (tester) async {
     final repo = await pumpApp(tester, auth: FakeAuthRepository());
     await tapAndSettle(tester, find.widgetWithText(TextButton, 'Create account'));
     expect(find.text('Create your account'), findsOneWidget);
@@ -101,7 +101,7 @@ void main() {
     expect(repo.verificationsSent, 1);
   });
 
-  testWidgets('registration rejects mismatched passwords', (tester) async {
+  testApp('registration rejects mismatched passwords', (tester) async {
     await pumpApp(tester, auth: FakeAuthRepository());
     await tapAndSettle(tester, find.widgetWithText(TextButton, 'Create account'));
     await tester.enterText(field(0), 'Amina Juma');
@@ -112,7 +112,7 @@ void main() {
     expect(find.text("Passwords don't match."), findsOneWidget);
   });
 
-  testWidgets('password reset request confirms without revealing account existence', (tester) async {
+  testApp('password reset request confirms without revealing account existence', (tester) async {
     final repo = await pumpApp(tester, auth: FakeAuthRepository());
     await tapAndSettle(tester, find.text('Forgot password?'));
     await tester.enterText(field(0), 'amina@example.com');
@@ -121,7 +121,7 @@ void main() {
     expect(repo.lastResetEmail, 'amina@example.com');
   });
 
-  testWidgets('unverified user is sent to the verify screen and can continue once verified', (tester) async {
+  testApp('unverified user is sent to the verify screen and can continue once verified', (tester) async {
     final repo = FakeAuthRepository(initial: FakeAuthRepository.unverifiedUser);
     await pumpApp(tester, auth: repo);
     expect(find.text('Verify your email'), findsOneWidget);
@@ -134,14 +134,14 @@ void main() {
     expect(find.text('Take Control of Your Money.'), findsOneWidget);
   });
 
-  testWidgets('signing out from the profile returns to sign-in', (tester) async {
+  testApp('signing out from the profile returns to sign-in', (tester) async {
     await pumpApp(tester);
     await tapAndSettle(tester, find.text('Profile').last);
     await tapAndSettle(tester, find.widgetWithText(OutlinedButton, 'Sign out'));
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('profile shows the signed-in email and saves a new display name', (tester) async {
+  testApp('profile shows the signed-in email and saves a new display name', (tester) async {
     await pumpApp(tester);
     await tapAndSettle(tester, find.text('Profile').last);
     expect(find.text('amina@example.com'), findsOneWidget);

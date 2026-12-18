@@ -35,7 +35,7 @@ MoneyTransaction _tx(String id, TxType type, int amount, {String account = 'a1',
 }
 
 void main() {
-  testWidgets('shows exactly three quick actions and no Budget plan', (tester) async {
+  testApp('shows exactly three quick actions and no Budget plan', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [_account('a1'), _account('a2')]);
     await pumpApp(tester, finance: repo);
     expect(find.byType(QuickActionButton), findsNWidgets(3));
@@ -44,14 +44,14 @@ void main() {
     expect(find.textContaining('Budget plan'), findsNothing);
   });
 
-  testWidgets('transfer is disabled with a single account', (tester) async {
+  testApp('transfer is disabled with a single account', (tester) async {
     await pumpApp(tester, finance: InMemoryFinanceRepository(accounts: [_account('a1')]));
     final buttons = tester.widgetList<QuickActionButton>(find.byType(QuickActionButton)).toList();
     expect(buttons.length, 3);
     expect(buttons.where((b) => b.onTap == null).length, 1);
   });
 
-  testWidgets('income and expense cards exclude transfers', (tester) async {
+  testApp('income and expense cards exclude transfers', (tester) async {
     final repo = InMemoryFinanceRepository(
       accounts: [_account('a1'), _account('a2')],
       transactions: [
@@ -66,7 +66,7 @@ void main() {
     expect(find.text('TSh 203,000'), findsOneWidget); // total balance (transfer is neutral)
   });
 
-  testWidgets('hiding the balance masks it and remembers the choice', (tester) async {
+  testApp('hiding the balance masks it and remembers the choice', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [_account('a1')]);
     await pumpApp(tester, finance: repo);
     expect(find.text('TSh 100,000'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
     expect(find.text('TSh 100,000'), findsOneWidget);
   });
 
-  testWidgets('the dashboard search opens Transactions with the query', (tester) async {
+  testApp('the dashboard search opens Transactions with the query', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [_account('a1')], transactions: [_tx('t1', TxType.expense, 2500)]);
     await pumpApp(tester, finance: repo);
     await tester.enterText(find.byType(TextField).first, 'food');

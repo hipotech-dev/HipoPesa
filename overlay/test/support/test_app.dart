@@ -46,3 +46,14 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
+
+/// `testWidgets` with the semantics tree switched off.
+///
+/// flutter_test enables semantics by default. On current Flutter stable the new
+/// semantics pipeline can trip `debugCheckParentDataNotDirty` (an assert that
+/// only exists in debug/test builds) while pumping this app, which aborts the
+/// whole run. None of these tests inspect semantics, so they run without it.
+/// Semantics themselves are still built in the real app.
+void testApp(String description, WidgetTesterCallback callback, {Timeout? timeout, bool skip = false}) {
+  testWidgets(description, callback, semanticsEnabled: false, timeout: timeout, skip: skip);
+}

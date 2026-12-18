@@ -25,7 +25,7 @@ void main() {
   for (final size in _sizes) {
     final name = '${size.width.toInt()}x${size.height.toInt()}';
 
-    testWidgets('signed-out screens lay out at $name', (tester) async {
+    testApp('signed-out screens lay out at $name', (tester) async {
       await pumpApp(tester, auth: FakeAuthRepository(), size: size);
       final router = ProviderScope.containerOf(tester.element(find.byType(HipoPesaApp))).read(routerProvider);
       for (final path in [AppRoutes.login, AppRoutes.register, AppRoutes.forgotPassword]) {
@@ -35,7 +35,7 @@ void main() {
       }
     });
 
-    testWidgets('verification screen lays out at $name', (tester) async {
+    testApp('verification screen lays out at $name', (tester) async {
       await pumpApp(tester, auth: FakeAuthRepository(initial: FakeAuthRepository.unverifiedUser), size: size);
       expect(tester.takeException(), isNull);
     });
