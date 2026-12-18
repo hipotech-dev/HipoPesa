@@ -39,7 +39,7 @@ class AuthBrandPanel extends StatelessWidget {
                               width: 48,
                               height: 4,
                               decoration: BoxDecoration(
-                                color: AppColors.emerald,
+                                color: AppColors.violet,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -90,7 +90,7 @@ class AuthBrandPanel extends StatelessWidget {
   }
 }
 
-/// Two soft pools of emerald and blue light.
+/// Two soft pools of violet and blue light.
 class _GlowPainter extends CustomPainter {
   const _GlowPainter();
 
@@ -106,7 +106,7 @@ class _GlowPainter extends CustomPainter {
     }
 
     canvas.clipRect(Offset.zero & size);
-    glow(Offset(size.width * 0.05, size.height * 0.95), size.width * 0.8, AppColors.emerald.withValues(alpha: 0.2));
+    glow(Offset(size.width * 0.05, size.height * 0.95), size.width * 0.8, AppColors.violet.withValues(alpha: 0.2));
     glow(Offset(size.width * 0.95, size.height * 0.05), size.width * 0.6, AppColors.savings.withValues(alpha: 0.12));
   }
 
@@ -137,7 +137,7 @@ class _FlowPainter extends CustomPainter {
     void pill(double x, double y, double w, Color color) =>
         canvas.drawRRect(box(x, y, w, 7, 3.5), Paint()..color = color);
 
-    const colours = [AppColors.emerald, AppColors.savings, AppColors.warning];
+    const colours = [AppColors.violet, AppColors.savings, AppColors.warning];
     for (var i = 0; i < 3; i++) {
       final y = 36.0 + i * 64;
       final flow = Path()
@@ -165,14 +165,14 @@ class _FlowPainter extends CustomPainter {
     for (var i = 0; i < heights.length; i++) {
       canvas.drawRRect(
         box(216 + i * 24, 174 - heights[i], 13, heights[i], 5),
-        Paint()..color = AppColors.emerald.withValues(alpha: 0.35 + i * 0.13),
+        Paint()..color = AppColors.violet.withValues(alpha: 0.35 + i * 0.13),
       );
     }
-    canvas.drawCircle(const Offset(196, 100), 6, Paint()..color = AppColors.emerald);
+    canvas.drawCircle(const Offset(196, 100), 6, Paint()..color = AppColors.violet);
     canvas.drawCircle(
       const Offset(196, 100),
       12,
-      Paint()..color = AppColors.emerald.withValues(alpha: 0.25),
+      Paint()..color = AppColors.violet.withValues(alpha: 0.25),
     );
   }
 

@@ -4,7 +4,8 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- maximum-scale=1 stops iPhone Safari zooming into a field on focus and staying zoomed after saving. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="description" content="HipoPesa: personal budgeting, expenses and statements.">
   <meta name="theme-color" content="#0B1526">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,9 +17,19 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>HipoPesa</title>
   <link rel="manifest" href="manifest.json">
-  <style>html,body{background:#0B1526;margin:0}</style>
+  <style>
+    html,body{background:#0B1526;margin:0;overflow-x:hidden;-webkit-text-size-adjust:100%}
+    /* Flutter's hidden input must be >=16px or iOS zooms the page on focus. It is invisible, so this changes nothing visually. */
+    .flt-text-editing,flt-glass-pane input,flt-glass-pane textarea{font-size:16px !important}
+  </style>
 </head>
 <body>
+  <script>
+    // After a field loses focus (e.g. after saving) iOS can leave the page scrolled sideways; snap it back.
+    document.addEventListener('focusout', function () {
+      setTimeout(function () { window.scrollTo(0, 0); }, 60);
+    }, true);
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

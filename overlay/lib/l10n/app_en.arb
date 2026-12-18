@@ -304,5 +304,13 @@
   "manageBudgets": "Go to budgets",
   "transferUnavailable": "Transfers need two accounts in the same currency.",
   "dateToday": "Today",
-  "dateYesterday": "Yesterday"
+  "dateYesterday": "Yesterday",
+  "profilePhoto": "Profile photo",
+  "profilePhotoHint": "Shown on your dashboard. Saved on this device.",
+  "uploadPhoto": "Upload photo",
+  "changePhoto": "Change photo",
+  "removePhoto": "Remove",
+  "photoUpdated": "Profile photo updated.",
+  "photoRemoved": "Profile photo removed.",
+  "photoError": "Could not use that image. Try another one."
 }

@@ -7,6 +7,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/ui.dart';
 import '../finance/domain/money.dart';
+import 'profile_photo_section.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -28,6 +29,8 @@ class SettingsPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(Space.xl),
               children: [
+                const ProfilePhotoSection(),
+                const SizedBox(height: Space.lg),
                 _section(Icons.language, l10n.language, titleStyle, SegmentedButton<String>(
                   segments: [
                     ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),

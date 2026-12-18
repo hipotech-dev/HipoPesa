@@ -297,5 +297,13 @@
   "manageBudgets": "Nenda kwenye bajeti",
   "transferUnavailable": "Uhamisho unahitaji akaunti mbili zenye sarafu moja.",
   "dateToday": "Leo",
-  "dateYesterday": "Jana"
+  "dateYesterday": "Jana",
+  "profilePhoto": "Picha ya wasifu",
+  "profilePhotoHint": "Inaonekana kwenye dashibodi yako. Inahifadhiwa kwenye kifaa hiki.",
+  "uploadPhoto": "Pakia picha",
+  "changePhoto": "Badilisha picha",
+  "removePhoto": "Ondoa",
+  "photoUpdated": "Picha ya wasifu imesasishwa.",
+  "photoRemoved": "Picha ya wasifu imeondolewa.",
+  "photoError": "Imeshindwa kutumia picha hiyo. Jaribu nyingine."
 }

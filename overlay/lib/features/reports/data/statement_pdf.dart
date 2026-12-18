@@ -11,6 +11,8 @@ import '../domain/statement_labels.dart';
 
 const _navy = PdfColor.fromInt(0xFF0B1526);
 const _emerald = PdfColor.fromInt(0xFF0B7A58);
+/// Brand colour, matching the app's violet accent.
+const _brand = PdfColor.fromInt(0xFF5B2FD0);
 const _expenseRed = PdfColor.fromInt(0xFFB3363E);
 const _grey = PdfColor.fromInt(0xFF55637A);
 const _line = PdfColor.fromInt(0xFFE3E8F0);
@@ -49,7 +51,7 @@ Future<Uint8List> buildStatementPdf({
 
   pw.Widget heading(String text) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 18, bottom: 8),
-        child: pw.Text(text, style: style(12, isBold: true, color: _emerald)),
+        child: pw.Text(text, style: style(12, isBold: true, color: _brand)),
       );
 
   pw.Widget summaryItem(String label, String value, {PdfColor color = _navy}) => pw.Expanded(
@@ -167,7 +169,7 @@ Future<Uint8List> buildStatementPdf({
           : pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 10),
               child: pw.Row(children: [
-                pw.Text('HipoPesa', style: style(9, isBold: true, color: _emerald)),
+                pw.Text('HipoPesa', style: style(9, isBold: true, color: _brand)),
                 pw.Spacer(),
                 pw.Text('${labels.title} \u00B7 ${formatRange(s.range, lang)}', style: style(8, color: _grey)),
               ]),
@@ -188,7 +190,7 @@ Future<Uint8List> buildStatementPdf({
             width: 34,
             height: 34,
             alignment: pw.Alignment.center,
-            decoration: pw.BoxDecoration(color: _emerald, borderRadius: pw.BorderRadius.circular(9)),
+            decoration: pw.BoxDecoration(color: _brand, borderRadius: pw.BorderRadius.circular(9)),
             child: pw.Text('H', style: style(18, isBold: true, color: PdfColors.white)),
           ),
           pw.SizedBox(width: 10),
