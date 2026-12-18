@@ -281,7 +281,7 @@ String statementCategoryName(String? id, String lang, StatementLabels labels) {
 String statementRowTitle(StatementRow row, String lang, StatementLabels labels) {
   final t = row.tx;
   if (t.type == TxType.transfer) {
-    final route = '${row.accountName} \u2192 ${row.toAccountName ?? ''}';
+    final route = '${row.accountName} > ${row.toAccountName ?? ''}';
     return t.title.isNotEmpty ? '${t.title} ($route)' : route;
   }
   final base = t.title.isNotEmpty ? t.title : statementCategoryName(t.categoryId, lang, labels);
