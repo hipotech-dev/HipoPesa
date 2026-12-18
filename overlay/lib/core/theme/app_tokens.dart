@@ -15,6 +15,7 @@ abstract final class Radii {
   static const double md = 14;
   static const double lg = 18;
   static const double xl = 24;
+  static const double pill = 999;
 }
 
 abstract final class Sizes {
@@ -23,6 +24,9 @@ abstract final class Sizes {
   static const double sidebar = 256;
   static const double sidebarCollapsed = 76;
   static const double topBar = 64;
+
+  /// Minimum comfortable touch target.
+  static const double touch = 44;
 }
 
 abstract final class Breakpoints {

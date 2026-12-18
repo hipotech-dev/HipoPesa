@@ -68,3 +68,9 @@ only saved accounts and transactions.
 
 Run `./setup.sh` again to add the `pdf`, `printing` and `web` packages, then `flutter gen-l10n`.
 Not covered yet: refunds/adjustments, savings goals (Milestone 5), and a scheduled monthly report.
+
+## Dashboard redesign
+Active source is `overlay/lib` (setup.sh copies it over the generated project; the root `lib/` is the
+old Milestone 1 skeleton and is not used). The Home dashboard is composed from widgets in
+`overlay/lib/features/home/widgets/`. Balance visibility is stored under `settings.balanceHidden`.
+The dashboard search opens `/transactions?q=...`.

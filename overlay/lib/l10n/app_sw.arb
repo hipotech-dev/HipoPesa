@@ -279,5 +279,23 @@
         "type": "int"
       }
     }
-  }
+  },
+  "greetingMorning": "Habari za asubuhi",
+  "greetingAfternoon": "Habari za mchana",
+  "greetingEvening": "Habari za jioni",
+  "hideBalance": "Ficha salio",
+  "showBalance": "Onyesha salio",
+  "balanceChangeThisMonth": "{percent} mwezi huu",
+  "@balanceChangeThisMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBudget": "Bajeti ya mwezi",
+  "manageBudgets": "Nenda kwenye bajeti",
+  "transferUnavailable": "Uhamisho unahitaji akaunti mbili zenye sarafu moja.",
+  "dateToday": "Leo",
+  "dateYesterday": "Jana"
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_router.dart';
 import '../../core/settings/settings_controller.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/data/auth_repository.dart';
@@ -225,9 +226,12 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final accent = AppColors.accent(theme.brightness);
+    final color = selected ? accent : scheme.onSurfaceVariant;
     final radius = BorderRadius.circular(Radii.md);
+    final duration = Motion.reduced(context) ? Duration.zero : Motion.fast;
 
     final item = Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -235,9 +239,10 @@ class _NavItem extends StatelessWidget {
         selected: selected,
         button: true,
         child: AnimatedContainer(
-          duration: Motion.fast,
+          duration: duration,
+          curve: Motion.curve,
           decoration: BoxDecoration(
-            color: selected ? scheme.primaryContainer : Colors.transparent,
+            color: selected ? AppColors.accentSoft(theme.brightness) : Colors.transparent,
             borderRadius: radius,
           ),
           child: Material(
@@ -246,23 +251,37 @@ class _NavItem extends StatelessWidget {
               borderRadius: radius,
               onTap: () => context.go(destination.path),
               child: SizedBox(
-                height: 44,
-                child: Row(
-                  mainAxisAlignment: wide ? MainAxisAlignment.start : MainAxisAlignment.center,
+                height: Sizes.touch,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
                   children: [
-                    if (wide) const SizedBox(width: Space.md),
-                    Icon(selected ? destination.selected : destination.icon, size: Sizes.icon + 2, color: color),
-                    if (wide) ...[
-                      const SizedBox(width: Space.md),
-                      Expanded(
-                        child: Text(
-                          destination.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
-                        ),
-                      ),
-                    ],
+                    // Selected indicator: a short accent bar that grows in.
+                    AnimatedContainer(
+                      duration: duration,
+                      curve: Motion.curve,
+                      margin: const EdgeInsets.only(left: 2),
+                      width: 3,
+                      height: selected ? 20 : 0,
+                      decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(Radii.pill)),
+                    ),
+                    Row(
+                      mainAxisAlignment: wide ? MainAxisAlignment.start : MainAxisAlignment.center,
+                      children: [
+                        if (wide) const SizedBox(width: Space.md),
+                        Icon(selected ? destination.selected : destination.icon, size: Sizes.icon + 2, color: color),
+                        if (wide) ...[
+                          const SizedBox(width: Space.md),
+                          Expanded(
+                            child: Text(
+                              destination.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -334,8 +353,8 @@ class _TopBar extends ConsumerWidget {
             ],
             child: CircleAvatar(
               radius: 18,
-              backgroundColor: theme.colorScheme.primaryContainer,
-              foregroundColor: theme.colorScheme.onPrimaryContainer,
+              backgroundColor: AppColors.violet,
+              foregroundColor: AppColors.white,
               child: initial == null ? const Icon(Icons.person_outline, size: Sizes.icon) : Text(initial),
             ),
           ),

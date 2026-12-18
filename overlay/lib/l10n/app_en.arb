@@ -286,5 +286,23 @@
         "type": "int"
       }
     }
-  }
+  },
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "hideBalance": "Hide balance",
+  "showBalance": "Show balance",
+  "balanceChangeThisMonth": "{percent} this month",
+  "@balanceChangeThisMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBudget": "Monthly budget",
+  "manageBudgets": "Go to budgets",
+  "transferUnavailable": "Transfers need two accounts in the same currency.",
+  "dateToday": "Today",
+  "dateYesterday": "Yesterday"
 }
