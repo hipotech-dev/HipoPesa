@@ -107,6 +107,6 @@ final budgetsProvider = StreamProvider<List<Budget>>((ref) {
   if (uid == null || !ref.watch(firebaseReadyProvider)) return Stream.value(const <Budget>[]);
   return budgetCollection(uid).snapshots().map((snapshot) => [
         for (final doc in snapshot.docs)
-          if (Budget.tryParse(doc.data()) case final budget?) budget,
+          ?Budget.tryParse(doc.data()),
       ]);
 });
