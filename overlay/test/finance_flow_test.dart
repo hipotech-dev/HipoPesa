@@ -18,13 +18,13 @@ final cash = Account(
 );
 
 void main() {
-  testWidgets('new user sees an empty state, not invented balances', (tester) async {
+  testApp('new user sees an empty state, not invented balances', (tester) async {
     await pumpApp(tester);
     expect(find.text('No accounts yet'), findsOneWidget);
     expect(find.textContaining('TSh'), findsNothing);
   });
 
-  testWidgets('creating an account shows its real opening balance on the dashboard', (tester) async {
+  testApp('creating an account shows its real opening balance on the dashboard', (tester) async {
     final repo = InMemoryFinanceRepository();
     await pumpApp(tester, finance: repo);
     await tapAndSettle(tester, filled('Add account'));
@@ -38,7 +38,7 @@ void main() {
     expect(find.text('TSh 50,000'), findsOneWidget);
   });
 
-  testWidgets('adding an expense updates the balance and is saved once', (tester) async {
+  testApp('adding an expense updates the balance and is saved once', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [cash]);
     await pumpApp(tester, finance: repo);
     expect(find.text('TSh 100,000'), findsOneWidget);
@@ -54,7 +54,7 @@ void main() {
     expect(find.text('TSh 97,500'), findsOneWidget);
   });
 
-  testWidgets('saving without a category shows a helpful message', (tester) async {
+  testApp('saving without a category shows a helpful message', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [cash]);
     await pumpApp(tester, finance: repo);
     await tapAndSettle(tester, find.text('Add expense'));
@@ -64,7 +64,7 @@ void main() {
     expect(repo.transactionsSnapshot, isEmpty);
   });
 
-  testWidgets('an invalid amount is rejected', (tester) async {
+  testApp('an invalid amount is rejected', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [cash]);
     await pumpApp(tester, finance: repo);
     await tapAndSettle(tester, find.text('Add expense'));
@@ -75,7 +75,7 @@ void main() {
     expect(repo.transactionsSnapshot, isEmpty);
   });
 
-  testWidgets('a failed save shows an error and does not pretend it worked', (tester) async {
+  testApp('a failed save shows an error and does not pretend it worked', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [cash])..failSaves = true;
     await pumpApp(tester, finance: repo);
     await tapAndSettle(tester, find.text('Add expense'));
@@ -86,7 +86,7 @@ void main() {
     expect(repo.transactionsSnapshot, isEmpty);
   });
 
-  testWidgets('deleting a transaction removes it and restores the balance', (tester) async {
+  testApp('deleting a transaction removes it and restores the balance', (tester) async {
     final expense = MoneyTransaction(
       id: 't1',
       type: TxType.expense,

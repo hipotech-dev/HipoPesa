@@ -7,6 +7,8 @@ import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/ui.dart';
+import '../../shared/widgets/user_avatar.dart';
+import 'profile_photo.dart';
 import '../auth/application/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/domain/auth_models.dart';
@@ -74,7 +76,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const IconBadge(icon: Icons.person_outline, size: 56),
+                  UserAvatar(
+                    name: user?.displayName?.trim().isNotEmpty ?? false ? user!.displayName! : (user?.email ?? ''),
+                    photo: ref.watch(profilePhotoProvider),
+                    size: 56,
+                  ),
                   const SizedBox(height: Space.md),
                   Text(user?.email ?? '', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   if (user?.emailVerified ?? false) ...[

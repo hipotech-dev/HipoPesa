@@ -20,7 +20,7 @@ Account _account(String id, String name, String currency) => Account(
 void main() {
   // Layout overflow throws during a widget test, so visiting each page is the check.
   for (final size in const [Size(360, 740), Size(430, 930), Size(768, 1024), Size(1024, 768), Size(1440, 900)]) {
-    testWidgets('pages lay out at ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+    testApp('pages lay out at ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
       final repo = InMemoryFinanceRepository(
         accounts: [_account('a1', 'Cash', 'TZS'), _account('a2', 'Dollar savings', 'USD')],
         transactions: [

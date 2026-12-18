@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'support/test_app.dart';
 
 void main() {
-  testWidgets('shows five navigation destinations in English', (tester) async {
+  testApp('shows five navigation destinations in English', (tester) async {
     await pumpApp(tester);
     for (final label in ['Home', 'Transactions', 'Budgets', 'Reports', 'Profile']) {
       expect(find.text(label), findsWidgets);
     }
   });
 
-  testWidgets('switching to Kiswahili keeps the user on the same screen', (tester) async {
+  testApp('switching to Kiswahili keeps the user on the same screen', (tester) async {
     await pumpApp(tester);
     await tapAndSettle(tester, find.text('Profile').last);
     await tapAndSettle(tester, find.text('Settings'));
@@ -20,7 +20,7 @@ void main() {
     expect(find.text('Lugha'), findsOneWidget);
   });
 
-  testWidgets('theme can be switched to dark', (tester) async {
+  testApp('theme can be switched to dark', (tester) async {
     await pumpApp(tester);
     await tapAndSettle(tester, find.text('Profile').last);
     await tapAndSettle(tester, find.text('Settings'));

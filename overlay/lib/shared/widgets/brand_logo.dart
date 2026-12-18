@@ -53,7 +53,7 @@ class _MarkPainter extends CustomPainter {
     canvas.scale(size.width / 48);
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 48, 48), const Radius.circular(12)),
-      Paint()..color = AppColors.emerald,
+      Paint()..color = AppColors.violet,
     );
     Paint stroke(Color color) => Paint()
       ..color = color

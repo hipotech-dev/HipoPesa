@@ -10,6 +10,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/ui.dart';
 import '../auth/application/auth_controller.dart';
 import '../finance/application/finance_providers.dart';
+import '../profile/profile_photo.dart';
 import 'widgets/accounts_overview.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/dashboard_header.dart';
@@ -58,7 +59,7 @@ class HomePage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DashboardHeader(name: name),
+                DashboardHeader(name: name, photo: ref.watch(profilePhotoProvider)),
                 const SizedBox(height: Space.lg),
                 body,
                 if (!firebaseReady)

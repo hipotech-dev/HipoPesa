@@ -32,7 +32,20 @@ class ReportSelection {
 
 class ReportSelectionController extends Notifier<ReportSelection> {
   @override
-  ReportSelection build() => const ReportSelection();
+  ReportSelection build() {
+    // A currency picked on the reports screen must not outlive a change of the
+    // default currency, otherwise reports keep showing the previous one.
+    ref.listen(settingsControllerProvider.select((s) => s.defaultCurrency), (previous, next) {
+      if (previous != null && previous != next) {
+        state = ReportSelection(
+          preset: state.preset,
+          customStart: state.customStart,
+          customEnd: state.customEnd,
+        );
+      }
+    });
+    return const ReportSelection();
+  }
 
   void setPreset(ReportPreset preset) => state = ReportSelection(
         preset: preset,

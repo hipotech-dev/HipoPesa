@@ -4,7 +4,8 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- maximum-scale=1 stops iPhone Safari zooming into a field on focus and staying zoomed after saving. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="description" content="HipoPesa: personal budgeting, expenses and statements.">
   <meta name="theme-color" content="#0B1526">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,9 +17,72 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>HipoPesa</title>
   <link rel="manifest" href="manifest.json">
-  <style>html,body{background:#0B1526;margin:0}</style>
+  <script>
+    // Pick the same light/dark look the app will use, before anything is painted.
+    // The app stores its choice as "light" / "dark" / "system" (shared_preferences_web).
+    (function () {
+      var mode = 'system';
+      try { mode = JSON.parse(localStorage.getItem('flutter.settings.themeMode')) || 'system'; } catch (e) {}
+      var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <style>
+    :root{--hp-bg:#F4F6FB;--hp-text:#0E1A2E;--hp-muted:#58647B;--hp-track:rgba(124,77,235,.14);--hp-glow:rgba(124,77,235,.16)}
+    :root[data-theme=dark]{--hp-bg:#090D1A;--hp-text:#EEF2FA;--hp-muted:#98A4BC;--hp-track:rgba(183,155,255,.16);--hp-glow:rgba(124,77,235,.34)}
+    html,body{background:var(--hp-bg);margin:0;overflow-x:hidden;-webkit-text-size-adjust:100%}
+    #hp-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:var(--hp-bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      transition:opacity .4s ease,visibility .4s ease}
+    #hp-splash.hp-done{opacity:0;visibility:hidden;pointer-events:none}
+    #hp-splash .hp-mark{position:relative;width:72px;height:72px;animation:hp-breathe 2.6s ease-in-out infinite}
+    #hp-splash .hp-mark::before{content:"";position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;
+      border-radius:50%;background:radial-gradient(circle,var(--hp-glow),transparent 68%)}
+    #hp-splash .hp-mark svg{position:relative;display:block;width:72px;height:72px;filter:drop-shadow(0 12px 28px rgba(124,77,235,.45))}
+    #hp-splash .hp-word{margin-top:22px;font-size:28px;font-weight:800;letter-spacing:-.5px;color:var(--hp-text)}
+    #hp-splash .hp-bar{margin-top:34px;width:120px;height:3px;border-radius:3px;background:var(--hp-track);overflow:hidden}
+    #hp-splash .hp-bar i{display:block;width:45%;height:100%;border-radius:3px;
+      background:linear-gradient(90deg,#8553F2,#B79BFF);animation:hp-slide 1.3s cubic-bezier(.45,0,.25,1) infinite}
+    #hp-splash .hp-slow{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));margin:0;font-size:13px;color:var(--hp-muted);
+      opacity:0;transition:opacity .4s ease;text-align:center;padding:0 24px}
+    #hp-splash .hp-slow.hp-show{opacity:1}
+    #hp-splash .hp-slow a{color:inherit;text-decoration:underline}
+    @keyframes hp-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+    @keyframes hp-slide{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+    @media (prefers-reduced-motion:reduce){#hp-splash .hp-mark,#hp-splash .hp-bar i{animation:none}#hp-splash .hp-bar i{width:100%;opacity:.6}}
+    /* Flutter's hidden input must be >=16px or iOS zooms the page on focus. It is invisible, so this changes nothing visually. */
+    .flt-text-editing,flt-glass-pane input,flt-glass-pane textarea{font-size:16px !important}
+  </style>
 </head>
 <body>
+  <!-- Shown instantly while the app downloads and starts; removed on Flutter's first frame. -->
+  <div id="hp-splash" role="status" aria-live="polite" aria-label="Loading HipoPesa">
+    <div class="hp-mark">
+      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#7C4DEB"/><path d="M25 13H29.5a5.5 5.5 0 0 1 0 11H25" fill="none" stroke="#0B1526" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13V35M25 13V35M14 24H25" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="hp-word">HipoPesa</div>
+    <div class="hp-bar"><i></i></div>
+    <p class="hp-slow" id="hp-slow">Taking longer than usual. Check your connection or <a href="" onclick="location.reload();return false">reload</a>.</p>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('hp-splash');
+      var slow = document.getElementById('hp-slow');
+      var slowTimer = setTimeout(function () { slow.classList.add('hp-show'); }, 12000);
+      function hide() {
+        clearTimeout(slowTimer);
+        splash.classList.add('hp-done');
+        setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 600);
+      }
+      window.addEventListener('flutter-first-frame', hide, { once: true });
+    })();
+  </script>
+  <script>
+    // After a field loses focus (e.g. after saving) iOS can leave the page scrolled sideways; snap it back.
+    document.addEventListener('focusout', function () {
+      setTimeout(function () { window.scrollTo(0, 0); }, 60);
+    }, true);
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

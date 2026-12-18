@@ -1,18 +1,23 @@
+import 'dart:typed_data';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 /// Time-based greeting, the user's name, an avatar and a search field that
 /// opens the real transaction search.
 class DashboardHeader extends StatelessWidget {
-  const DashboardHeader({super.key, required this.name, this.now});
+  const DashboardHeader({super.key, required this.name, this.photo, this.now});
 
   /// Display name, possibly empty.
   final String name;
+
+  /// Profile photo, if the user uploaded one.
+  final Uint8List? photo;
 
   /// Injectable clock for the greeting; defaults to the current time.
   final DateTime? now;
@@ -53,7 +58,7 @@ class DashboardHeader extends StatelessWidget {
 
     final top = Row(
       children: [
-        if (showAvatar) ...[_Avatar(name: first), const SizedBox(width: Space.md)],
+        if (showAvatar) ...[_Avatar(name: first, photo: photo), const SizedBox(width: Space.md)],
         Expanded(child: title),
         if (inline) ...[const SizedBox(width: Space.lg), const SizedBox(width: 360, child: DashboardSearchField())],
       ],
@@ -68,13 +73,13 @@ class DashboardHeader extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name});
+  const _Avatar({required this.name, this.photo});
   final String name;
+  final Uint8List? photo;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final initial = name.isEmpty ? null : name.substring(0, 1).toUpperCase();
     return Tooltip(
       message: l10n.navProfile,
       child: Semantics(
@@ -82,25 +87,7 @@ class _Avatar extends StatelessWidget {
         label: l10n.navProfile,
         child: InkResponse(
           onTap: () => context.go(AppRoutes.profile),
-          child: Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.violet, AppColors.violetDeep],
-              ),
-            ),
-            child: initial == null
-                ? const Icon(Icons.person_outline, size: Sizes.icon, color: AppColors.white)
-                : Text(
-                    initial,
-                    style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 17),
-                  ),
-          ),
+          child: UserAvatar(name: name, photo: photo),
         ),
       ),
     );

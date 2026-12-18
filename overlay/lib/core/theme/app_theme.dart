@@ -17,13 +17,13 @@ abstract final class AppTheme {
     final border = dark ? AppColors.darkBorder : AppColors.lightBorder;
     final text = dark ? AppColors.darkText : AppColors.lightText;
     final muted = dark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final primary = dark ? AppColors.income : AppColors.emeraldDeep;
+    final primary = AppColors.accent(brightness);
 
-    final scheme = ColorScheme.fromSeed(seedColor: AppColors.emerald, brightness: brightness).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.violet, brightness: brightness).copyWith(
       primary: primary,
       onPrimary: dark ? AppColors.navy : AppColors.white,
-      primaryContainer: dark ? const Color(0xFF133F37) : AppColors.mint,
-      onPrimaryContainer: dark ? const Color(0xFFBFF0DA) : const Color(0xFF06402E),
+      primaryContainer: dark ? const Color(0xFF2C1F5E) : const Color(0xFFEBE3FF),
+      onPrimaryContainer: dark ? const Color(0xFFDCCFFF) : const Color(0xFF2B1070),
       secondary: AppColors.savings,
       secondaryContainer: surfaceAlt,
       onSecondaryContainer: text,
