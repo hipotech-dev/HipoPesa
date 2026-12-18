@@ -19,7 +19,7 @@ final goalsProvider = StreamProvider<List<SavingsGoal>>((ref) {
   return goalCollection(uid).snapshots().map((snapshot) {
     final goals = [
       for (final doc in snapshot.docs)
-        if (SavingsGoal.tryParse(doc.id, doc.data(), _time(doc.data()['createdAt'])) case final goal?) goal,
+        ?SavingsGoal.tryParse(doc.id, doc.data(), _time(doc.data()['createdAt'])),
     ];
     goals.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return goals;
@@ -32,7 +32,7 @@ final goalContributionsProvider = StreamProvider<List<GoalContribution>>((ref) {
   return contributionCollection(uid).snapshots().map((snapshot) {
     final entries = [
       for (final doc in snapshot.docs)
-        if (GoalContribution.tryParse(doc.id, doc.data(), _time(doc.data()['date'])) case final entry?) entry,
+        ?GoalContribution.tryParse(doc.id, doc.data(), _time(doc.data()['date'])),
     ];
     entries.sort((a, b) => b.date.compareTo(a.date));
     return entries;
