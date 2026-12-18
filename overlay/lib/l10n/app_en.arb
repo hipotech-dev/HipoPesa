@@ -312,5 +312,13 @@
   "removePhoto": "Remove",
   "photoUpdated": "Profile photo updated.",
   "photoRemoved": "Profile photo removed.",
-  "photoError": "Could not use that image. Try another one."
+  "photoError": "Could not use that image. Try another one.",
+  "noAccountsInCurrency": "No {currency} accounts yet. Add one to see {currency} totals.",
+  "@noAccountsInCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

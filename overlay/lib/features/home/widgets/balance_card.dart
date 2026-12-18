@@ -35,14 +35,17 @@ class BalanceCard extends ConsumerWidget {
       now: DateTime.now(),
     );
 
-    final headline = inCurrency.isNotEmpty
-        ? formatMinor(totalBalance(inCurrency, data.balances, currency), currency, locale: lang)
-        : (data.accounts.length == 1
-            ? formatMinor(data.balances[others.first.id] ?? 0, others.first.currency, locale: lang)
-            : others.map((a) => a.currency).toSet().join('  \u00B7  '));
-    final label = inCurrency.isNotEmpty ? l10n.totalBalance : l10n.otherCurrencies;
-    // The currency list is not an amount, so it is never masked.
-    final masked = hidden && (inCurrency.isNotEmpty || data.accounts.length == 1);
+    // The headline is always the selected currency, so the amount never disappears
+    // when the currency changes (it reads zero until an account in it exists).
+    final headline = formatMinor(totalBalance(inCurrency, data.balances, currency), currency, locale: lang);
+    final masked = hidden;
+    final otherTotals = <String, int>{};
+    for (final a in others) {
+      otherTotals[a.currency] = (otherTotals[a.currency] ?? 0) + (data.balances[a.id] ?? 0);
+    }
+    final otherText = otherTotals.entries
+        .map((e) => hidden ? e.key : formatMinor(e.value, e.key, locale: lang))
+        .join(' \u00B7 ');
 
     const faded = Color(0xDBFFFFFF);
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
@@ -87,14 +90,13 @@ class BalanceCard extends ConsumerWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  label,
+                                  l10n.totalBalance,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: faded, fontWeight: FontWeight.w500, fontSize: 14),
                                 ),
                               ),
-                              if (inCurrency.isNotEmpty || data.accounts.length == 1)
-                                const BalanceVisibilityControl(color: faded),
+                              const BalanceVisibilityControl(color: faded),
                             ],
                           ),
                           AnimatedSwitcher(
@@ -120,10 +122,19 @@ class BalanceCard extends ConsumerWidget {
                             const SizedBox(height: Space.sm),
                             _Change(percent: change, lang: lang),
                           ],
-                          if (inCurrency.isNotEmpty && others.isNotEmpty) ...[
+                          if (inCurrency.isEmpty) ...[
                             const SizedBox(height: Space.sm),
                             Text(
-                              '${l10n.otherCurrencies}: ${others.map((a) => a.currency).toSet().join(' \u00B7 ')}',
+                              l10n.noAccountsInCurrency(currency),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: faded, fontSize: 12.5),
+                            ),
+                          ],
+                          if (others.isNotEmpty) ...[
+                            const SizedBox(height: Space.sm),
+                            Text(
+                              '${l10n.otherCurrencies}: $otherText',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: faded, fontSize: 12.5),

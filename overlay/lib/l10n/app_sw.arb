@@ -305,5 +305,13 @@
   "removePhoto": "Ondoa",
   "photoUpdated": "Picha ya wasifu imesasishwa.",
   "photoRemoved": "Picha ya wasifu imeondolewa.",
-  "photoError": "Imeshindwa kutumia picha hiyo. Jaribu nyingine."
+  "photoError": "Imeshindwa kutumia picha hiyo. Jaribu nyingine.",
+  "noAccountsInCurrency": "Bado hakuna akaunti ya {currency}. Ongeza moja kuona jumla ya {currency}.",
+  "@noAccountsInCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

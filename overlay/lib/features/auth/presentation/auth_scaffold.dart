@@ -33,18 +33,20 @@ class AuthScaffold extends StatelessWidget {
       ],
     );
 
+    final verticalPadding = phone ? Space.lg : Space.xxl;
     final form = SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.symmetric(horizontal: phone ? 20 : Space.xxl, vertical: phone ? Space.lg : Space.xxl),
+          padding: EdgeInsets.symmetric(horizontal: phone ? 20 : Space.xxl, vertical: verticalPadding),
           child: ConstrainedBox(
-            // Phones start at the top; larger screens centre the form.
+            // The form sits in the vertical middle on every screen size. When it is
+            // taller than the screen (small phone, keyboard open) it simply scrolls.
             constraints: BoxConstraints(
-              minHeight: phone ? 0 : (constraints.maxHeight - Space.xxl * 2).clamp(0.0, double.infinity),
+              minHeight: (constraints.maxHeight - verticalPadding * 2).clamp(0.0, double.infinity),
             ),
             child: Align(
-              alignment: phone ? Alignment.topCenter : Alignment.center,
+              alignment: Alignment.center,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 400),
                 child: FadeIn(

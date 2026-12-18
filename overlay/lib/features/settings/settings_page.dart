@@ -1,13 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/settings_controller.dart';
-import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../shared/widgets/app_shell.dart';
-import '../../shared/widgets/ui.dart';
-import '../finance/domain/money.dart';
-import 'profile_photo_section.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -17,30 +12,32 @@ class SettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
-    final titleStyle = Theme.of(context).textTheme.titleMedium;
+    final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
 
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, leading: const HomeBackButton(), title: Text(l10n.settings)),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.all(Space.xl),
+              padding: const EdgeInsets.all(20),
               children: [
-                const ProfilePhotoSection(),
-                const SizedBox(height: Space.lg),
-                _section(Icons.language, l10n.language, titleStyle, SegmentedButton<String>(
+                Text(l10n.language, style: titleStyle),
+                const SizedBox(height: 12),
+                SegmentedButton<String>(
                   segments: [
                     ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),
                     ButtonSegment(value: 'sw', label: Text(l10n.languageSwahili)),
                   ],
                   selected: {settings.locale.languageCode},
                   onSelectionChanged: (s) => controller.setLocale(Locale(s.first)),
-                )),
-                const SizedBox(height: Space.lg),
-                _section(Icons.contrast, l10n.appearance, titleStyle, SegmentedButton<ThemeMode>(
+                ),
+                const SizedBox(height: 32),
+                Text(l10n.appearance, style: titleStyle),
+                const SizedBox(height: 12),
+                SegmentedButton<ThemeMode>(
                   segments: [
                     ButtonSegment(value: ThemeMode.system, label: Text(l10n.themeSystem)),
                     ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight)),
@@ -48,20 +45,7 @@ class SettingsPage extends ConsumerWidget {
                   ],
                   selected: {settings.themeMode},
                   onSelectionChanged: (s) => controller.setThemeMode(s.first),
-                )),
-                const SizedBox(height: Space.lg),
-                _section(Icons.payments_outlined, l10n.defaultCurrencySetting, titleStyle, Wrap(
-                  spacing: Space.sm,
-                  runSpacing: Space.sm,
-                  children: [
-                    for (final c in supportedCurrencies)
-                      ChoiceChip(
-                        label: Text(c.code),
-                        selected: settings.defaultCurrency == c.code,
-                        onSelected: (_) => controller.setDefaultCurrency(c.code),
-                      ),
-                  ],
-                )),
+                ),
               ],
             ),
           ),
@@ -70,20 +54,3 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 }
-
-Widget _section(IconData icon, String title, TextStyle? style, Widget control) => SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconBadge(icon: icon, size: 36),
-              const SizedBox(width: Space.md),
-              Expanded(child: Text(title, style: style)),
-            ],
-          ),
-          const SizedBox(height: Space.lg),
-          control,
-        ],
-      ),
-    );

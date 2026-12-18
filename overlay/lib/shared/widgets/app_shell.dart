@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,18 +122,76 @@ class AppShell extends ConsumerWidget {
     final items = [for (final p in _tabs) _destination(l10n, p)];
     final index = _tabs.indexOf(active);
     return Scaffold(
+      // The floating bar overlaps the page; the Scaffold adds its height to the
+      // body's bottom padding, so scrolling content is never hidden behind it.
+      extendBody: true,
       body: child,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-        ),
-        child: NavigationBar(
-          selectedIndex: index < 0 ? 0 : index,
-          onDestinationSelected: (i) => context.go(_tabs[i]),
-          destinations: [
-            for (final d in items)
-              NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selected), label: d.label),
-          ],
+      bottomNavigationBar: _GlassTabBar(
+        selectedIndex: index < 0 ? 0 : index,
+        onSelected: (i) => context.go(_tabs[i]),
+        destinations: [
+          for (final d in items)
+            NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selected), label: d.label),
+        ],
+      ),
+    );
+  }
+}
+
+/// Phone tab bar: a floating, rounded rectangle of frosted glass.
+class _GlassTabBar extends StatelessWidget {
+  const _GlassTabBar({required this.selectedIndex, required this.onSelected, required this.destinations});
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<Widget> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(28);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.45 : 0.14),
+                blurRadius: 28,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? [Colors.white.withValues(alpha: 0.12), Colors.white.withValues(alpha: 0.05)]
+                        : [Colors.white.withValues(alpha: 0.82), Colors.white.withValues(alpha: 0.55)],
+                  ),
+                  border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.16 : 0.7), width: 1),
+                ),
+                child: NavigationBar(
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: onSelected,
+                  destinations: destinations,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

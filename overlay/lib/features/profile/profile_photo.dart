@@ -8,11 +8,13 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/settings/settings_controller.dart';
 import '../auth/application/auth_controller.dart';
+import 'profile_cloud.dart';
 
 /// The signed-in user's profile photo, or null.
 ///
-/// Stored on this device (SharedPreferences) as a small square PNG, one per
-/// account, so it never touches financial data and works offline.
+/// The cloud copy (users/{uid}/profile/main) is the source of truth, so the same
+/// account shows the same photo on every device. A copy is also cached on this
+/// device (SharedPreferences) so it shows instantly and works offline.
 final profilePhotoProvider = NotifierProvider<ProfilePhotoController, Uint8List?>(ProfilePhotoController.new);
 
 class ProfilePhotoController extends Notifier<Uint8List?> {
@@ -24,36 +26,81 @@ class ProfilePhotoController extends Notifier<Uint8List?> {
 
   @override
   Uint8List? build() {
-    _uid = ref.watch(authControllerProvider.select((s) => s.user?.uid));
+    final uid = ref.watch(authControllerProvider.select((s) => s.user?.uid));
+    _uid = uid;
     final key = _key;
-    if (key == null) return null;
-    final stored = ref.watch(sharedPreferencesProvider).getString(key);
-    if (stored == null) return null;
+    if (uid == null || key == null) return null;
+
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final cloudRepo = ref.watch(profileCloudRepositoryProvider);
+    final cloudState = ref.watch(cloudProfileProvider);
+    final stored = prefs.getString(key);
+    final local = _decode(stored);
+
+    if (cloudState.hasValue) {
+      final cloud = cloudState.value;
+      if (cloud != null && cloud.photoTouched) {
+        // Another device (or this one) set or removed the photo: follow it.
+        final bytes = _decode(cloud.photoBase64);
+        Future.microtask(() {
+          if (bytes == null) {
+            prefs.remove(key);
+          } else if (stored != cloud.photoBase64) {
+            prefs.setString(key, cloud.photoBase64!);
+          }
+        });
+        return bytes;
+      }
+      // Nothing in the cloud yet: publish the photo this device already has.
+      if (stored != null && local != null) {
+        Future.microtask(() => _safeSave(cloudRepo, uid, photoBase64: stored));
+      }
+    }
+    return local;
+  }
+
+  static Uint8List? _decode(String? value) {
+    if (value == null) return null;
     try {
-      return base64Decode(stored);
+      return base64Decode(value);
     } on FormatException {
       return null;
+    }
+  }
+
+  static Future<void> _safeSave(ProfileCloudRepository repo, String uid,
+      {String? photoBase64, bool removePhoto = false}) async {
+    try {
+      await repo.save(uid, photoBase64: photoBase64, removePhoto: removePhoto);
+    } catch (_) {
+      // Offline or rules not published yet: the local copy still works, and the
+      // upload is retried the next time the profile loads.
     }
   }
 
   /// Opens the gallery / file picker. Returns false if the user cancelled.
   /// Throws if the chosen file cannot be read as an image.
   Future<bool> pick() async {
+    final uid = _uid;
     final key = _key;
-    if (key == null) return false;
+    if (uid == null || key == null) return false;
     final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024);
     if (file == null) return false;
     final thumbnail = await squareThumbnail(await file.readAsBytes(), size: _thumbnailSize);
-    await ref.read(sharedPreferencesProvider).setString(key, base64Encode(thumbnail));
+    final encoded = base64Encode(thumbnail);
+    await ref.read(sharedPreferencesProvider).setString(key, encoded);
     state = thumbnail;
+    await _safeSave(ref.read(profileCloudRepositoryProvider), uid, photoBase64: encoded);
     return true;
   }
 
   Future<void> remove() async {
+    final uid = _uid;
     final key = _key;
-    if (key == null) return;
+    if (uid == null || key == null) return;
     await ref.read(sharedPreferencesProvider).remove(key);
     state = null;
+    await _safeSave(ref.read(profileCloudRepositoryProvider), uid, removePhoto: true);
   }
 }
 
