@@ -76,6 +76,18 @@ service cloud.firestore {
     // One small document per user: profile photo thumbnail and default currency,
     // so every device signed in to the account shows the same values.
     match /users/{uid}/profile/{docId} {
+<<<<<<< HEAD
+=======
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && docId == 'main'
+        && request.resource.data.keys().hasOnly(['photo', 'photoUpdatedAt', 'currency', 'updatedAt'])
+        && (!('photo' in request.resource.data) || textOk(request.resource.data.photo, 600000))
+        && (!('currency' in request.resource.data) || currencyOk(request.resource.data.currency));
+    }
+
+    match /users/{uid}/budgets/{budgetId} {
+>>>>>>> origin/main
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
         && docId == 'main'
