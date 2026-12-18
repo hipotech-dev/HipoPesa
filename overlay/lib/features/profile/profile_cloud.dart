@@ -60,7 +60,7 @@ class FirestoreProfileCloud implements ProfileCloudRepository {
       'updatedAt': FieldValue.serverTimestamp(),
       if (photoBase64 != null) ...{'photo': photoBase64, 'photoUpdatedAt': FieldValue.serverTimestamp()},
       if (removePhoto) ...{'photo': FieldValue.delete(), 'photoUpdatedAt': FieldValue.serverTimestamp()},
-      if (currency != null) 'currency': currency,
+      'currency': ?currency,
     };
     return _doc(uid).set(data, SetOptions(merge: true));
   }

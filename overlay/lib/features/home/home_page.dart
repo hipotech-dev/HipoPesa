@@ -1,10 +1,32 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/firebase/firebase_bootstrap.dart';
+import '../../core/router/app_router.dart';
+import '../../core/settings/settings_controller.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/upcoming_feature_card.dart';
+import '../../shared/widgets/ui.dart';
+import '../auth/application/auth_controller.dart';
+import '../finance/application/finance_providers.dart';
+import '../profile/profile_photo.dart';
+import 'widgets/accounts_overview.dart';
+import 'widgets/balance_card.dart';
+import 'widgets/dashboard_header.dart';
+import 'widgets/dashboard_skeleton.dart';
+import 'widgets/income_expense_summary.dart';
+import 'widgets/monthly_budget_card.dart';
+import 'widgets/net_cash_flow_card.dart';
+import 'widgets/quick_actions.dart';
+import 'widgets/recent_transactions.dart';
+import 'widgets/trend_card.dart';
+
+/// Content width from which the dashboard splits into two columns.
+const _twoColumnWidth = 860.0;
+
+/// Phones and tablets keep one column, capped so cards are never stretched.
+const _singleColumnMaxWidth = 720.0;
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -12,33 +34,135 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final firebaseReady = ref.watch(firebaseReadyProvider);
+    final currency = ref.watch(settingsControllerProvider.select((s) => s.defaultCurrency));
+    final name = ref.watch(authControllerProvider.select((s) => s.user?.displayName?.trim() ?? ''));
+    final finance = ref.watch(financeProvider);
+    final data = finance.value;
+    final gutter = Breakpoints.isDesktop(context) ? Space.xxl : Space.lg;
 
-    return AppPage(
-      title: l10n.navHome,
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+    final Widget body;
+    if (data != null) {
+      body = _Dashboard(data: data, currency: currency);
+    } else if (finance.hasError) {
+      body = StatusBanner(text: l10n.loadError);
+    } else {
+      body = const DashboardSkeleton();
+    }
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(gutter, Space.lg, gutter, Space.xxl),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.welcomeHeadline, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Text(l10n.welcomeBody, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                DashboardHeader(name: name, photo: ref.watch(profilePhotoProvider)),
+                const SizedBox(height: Space.lg),
+                body,
+                if (!firebaseReady)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.lg),
+                    child: Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.cloud_off_outlined),
+                        title: Text(l10n.firebaseNotConfigured),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
         ),
-        UpcomingFeatureCard(icon: Icons.account_balance_wallet_outlined, title: l10n.dashboardComingSoon, milestone: 3),
-        Card(
-          child: ListTile(
-            leading: Icon(firebaseReady ? Icons.cloud_done_outlined : Icons.cloud_off_outlined),
-            title: Text(firebaseReady ? l10n.firebaseConnected : l10n.firebaseNotConfigured),
-          ),
-        ),
-      ],
+      ),
     );
   }
+}
+
+class _Dashboard extends StatelessWidget {
+  const _Dashboard({required this.data, required this.currency});
+  final FinanceData data;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    if (data.accounts.isEmpty) {
+      return EmptyState(
+        icon: Icons.account_balance_wallet_outlined,
+        headline: l10n.welcomeHeadline,
+        title: l10n.noAccountsTitle,
+        body: l10n.noAccountsBody,
+        action: FilledButton(onPressed: () => context.push(AppRoutes.newAccount), child: Text(l10n.addAccount)),
+      );
+    }
+
+    final balance = BalanceCard(data: data, currency: currency);
+    final summary = IncomeExpenseSummary(transactions: data.transactions, currency: currency);
+    final actions = DashboardQuickActions(data: data);
+    final budget = MonthlyBudgetCard(data: data, currency: currency);
+    final recent = RecentTransactionsSection(data: data);
+    final net = NetCashFlowCard(transactions: data.transactions, currency: currency);
+    final trend = TrendCard.fromData(data, currency);
+    final hasManyAccounts = data.accounts.length > 1;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= _twoColumnWidth) {
+          // Primary column: balance, income/expense, recent activity.
+          // Secondary column: actions, budget and the analytical cards.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: _stagger([balance, summary, recent]),
+              ),
+              const SizedBox(width: Space.xl),
+              Expanded(
+                flex: 2,
+                child: _stagger([
+                  actions,
+                  budget,
+                  net,
+                  if (hasManyAccounts) AccountsOverview(data: data, maxColumns: 2),
+                  ?trend,
+                ], offset: 1),
+              ),
+            ],
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _singleColumnMaxWidth),
+            child: _stagger([
+              balance,
+              summary,
+              actions,
+              budget,
+              recent,
+              net,
+              if (hasManyAccounts) AccountsOverview(data: data),
+              ?trend,
+            ]),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Vertical stack with even spacing and a gentle staggered entrance.
+  static Widget _stagger(List<Widget> children, {int offset = 0}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            FadeIn(order: i + offset, child: children[i]),
+            if (i < children.length - 1) const SizedBox(height: Space.lg),
+          ],
+        ],
+      );
 }
