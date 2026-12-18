@@ -19,11 +19,299 @@
   "firebaseConnected": "Usawazishaji wa wingu umesanidiwa.",
   "firebaseNotConfigured": "Usawazishaji wa wingu bado haujasanidiwa. Angalia README kwa hatua za usanidi.",
   "comingInMilestone": "Kipengele hiki kitapatikana katika Hatua ya {milestone}.",
-  "@comingInMilestone": { "placeholders": { "milestone": { "type": "int" } } },
+  "@comingInMilestone": {
+    "placeholders": {
+      "milestone": {
+        "type": "int"
+      }
+    }
+  },
   "accountSection": "Akaunti",
   "accountComingSoon": "Kuingia na usimamizi wa wasifu",
   "dashboardComingSoon": "Salio na maendeleo ya bajeti",
   "transactionsComingSoon": "Mapato, matumizi na uhamisho",
   "budgetsComingSoon": "Bajeti na malengo ya akiba",
-  "reportsComingSoon": "Taarifa na usafirishaji wa ripoti"
+  "reportsComingSoon": "Taarifa na usafirishaji wa ripoti",
+  "welcomeBack": "Karibu tena",
+  "signIn": "Ingia",
+  "signUp": "Fungua akaunti",
+  "registerTitle": "Fungua akaunti yako",
+  "email": "Barua pepe",
+  "password": "Nenosiri",
+  "confirmPassword": "Thibitisha nenosiri",
+  "fullName": "Jina kamili",
+  "forgotPassword": "Umesahau nenosiri?",
+  "noAccount": "Mgeni HipoPesa?",
+  "haveAccount": "Tayari una akaunti?",
+  "resetTitle": "Weka upya nenosiri lako",
+  "resetIntro": "Weka barua pepe yako na tutakutumia kiungo cha kuchagua nenosiri jipya.",
+  "sendResetLink": "Tuma kiungo",
+  "resetSent": "Ikiwa akaunti ipo kwa barua pepe hiyo, kiungo cha kuweka upya kimetumwa.",
+  "backToSignIn": "Rudi kuingia",
+  "verifyTitle": "Thibitisha barua pepe yako",
+  "verifyBody": "Tumetuma kiungo cha uthibitisho kwa {email}. Kifungue, kisha rudi na ubonyeze kitufe hapa chini.",
+  "verifiedContinue": "Nimethibitisha barua pepe",
+  "resendEmail": "Tuma tena barua pepe",
+  "verificationSent": "Barua pepe ya uthibitisho imetumwa.",
+  "notVerifiedYet": "Barua pepe yako bado haijathibitishwa. Angalia kikasha chako na folda ya barua taka.",
+  "signOut": "Toka",
+  "fieldRequired": "Sehemu hii inahitajika.",
+  "invalidEmail": "Weka barua pepe sahihi.",
+  "passwordTooShort": "Tumia angalau herufi 8.",
+  "passwordsDoNotMatch": "Nenosiri halifanani.",
+  "showPassword": "Onyesha nenosiri",
+  "hidePassword": "Ficha nenosiri",
+  "authInvalidCredentials": "Barua pepe au nenosiri si sahihi.",
+  "authEmailInUse": "Akaunti yenye barua pepe hii tayari ipo.",
+  "authWeakPassword": "Chagua nenosiri imara zaidi.",
+  "authTooManyRequests": "Majaribio mengi mno. Tafadhali subiri kidogo kisha ujaribu tena.",
+  "authNetwork": "Hakuna mtandao. Angalia intaneti yako kisha ujaribu tena.",
+  "authNotConfigured": "Usawazishaji wa wingu haujasanidiwa, kwa hiyo kuingia hakupatikani bado.",
+  "authUserDisabled": "Akaunti hii imezimwa.",
+  "authUnknown": "Kuna tatizo. Tafadhali jaribu tena.",
+  "displayName": "Jina la kuonyesha",
+  "save": "Hifadhi",
+  "profileUpdated": "Wasifu umesasishwa.",
+  "emailVerifiedBadge": "Barua pepe imethibitishwa",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts": "Akaunti",
+  "addAccount": "Ongeza akaunti",
+  "editAccount": "Hariri akaunti",
+  "accountName": "Jina la akaunti",
+  "accountType": "Aina ya akaunti",
+  "typeCash": "Fedha taslimu",
+  "typeBank": "Benki",
+  "typeMobileMoney": "Pesa ya simu",
+  "typeSavings": "Akiba",
+  "typeOther": "Nyingine",
+  "currency": "Sarafu",
+  "openingBalance": "Salio la kuanzia",
+  "descriptionOptional": "Maelezo (hiari)",
+  "currentBalance": "Salio la sasa",
+  "manualBalanceNote": "Salio linahesabiwa kutokana na miamala unayorekodi. Halisomwi kutoka benki au pesa ya simu.",
+  "noAccountsTitle": "Bado hakuna akaunti",
+  "noAccountsBody": "Ongeza akaunti yako ya fedha taslimu, benki au pesa ya simu ili uanze kufuatilia.",
+  "deleteAccount": "Futa akaunti",
+  "deleteAccountBlocked": "Akaunti hii ina miamala, kwa hiyo haiwezi kufutwa.",
+  "deleteAccountConfirm": "Futa akaunti hii?",
+  "cancel": "Ghairi",
+  "delete": "Futa",
+  "accountSaved": "Akaunti imehifadhiwa.",
+  "accountDeleted": "Akaunti imefutwa.",
+  "amount": "Kiasi",
+  "invalidAmount": "Weka kiasi sahihi kinachozidi sifuri.",
+  "invalidOpeningBalance": "Weka kiasi sahihi, kwa mfano 50,000.",
+  "addTransaction": "Ongeza muamala",
+  "editTransaction": "Hariri muamala",
+  "income": "Mapato",
+  "expense": "Matumizi",
+  "transfer": "Uhamisho",
+  "category": "Kundi",
+  "account": "Akaunti",
+  "fromAccount": "Kutoka akaunti",
+  "toAccount": "Kwenda akaunti",
+  "date": "Tarehe",
+  "titleOptional": "Kichwa (hiari)",
+  "paymentMethod": "Njia ya malipo",
+  "payCash": "Fedha taslimu",
+  "payBank": "Benki",
+  "payMobile": "Pesa ya simu",
+  "payCard": "Kadi",
+  "payOther": "Nyingine",
+  "moreDetails": "Maelezo zaidi",
+  "selectCategory": "Chagua kundi.",
+  "selectAccount": "Chagua akaunti.",
+  "sameAccountError": "Chagua akaunti mbili tofauti.",
+  "transferCurrencyMismatch": "Uhamisho unahitaji akaunti zote mbili ziwe na sarafu moja.",
+  "transactionSaved": "Muamala umehifadhiwa.",
+  "transactionDeleted": "Muamala umefutwa.",
+  "deleteTransactionConfirm": "Futa muamala huu?",
+  "noTransactionsTitle": "Bado hakuna miamala",
+  "noTransactionsBody": "Rekodi mapato au matumizi yako ya kwanza uyaone hapa.",
+  "needAccountFirst": "Ongeza akaunti kabla ya kurekodi miamala.",
+  "searchHint": "Tafuta miamala",
+  "filterAll": "Yote",
+  "sortNewest": "Mpya zaidi",
+  "sortOldest": "Za zamani",
+  "sortHighest": "Kiasi kikubwa",
+  "sortLowest": "Kiasi kidogo",
+  "noMatches": "Hakuna miamala inayolingana na utafutaji wako.",
+  "totalBalance": "Jumla ya salio",
+  "thisMonth": "Mwezi huu",
+  "netCashFlow": "Mtiririko wa fedha",
+  "recentTransactions": "Miamala ya hivi karibuni",
+  "viewAll": "Angalia yote",
+  "otherCurrencies": "Akaunti za sarafu nyingine",
+  "loadError": "Imeshindwa kupakia data yako. Angalia mtandao wako kisha ujaribu tena.",
+  "saveError": "Imeshindwa kuhifadhi. Tafadhali jaribu tena.",
+  "defaultCurrencySetting": "Sarafu chaguo-msingi",
+  "addIncome": "Ongeza mapato",
+  "addExpense": "Ongeza matumizi",
+  "greeting": "Karibu tena, {name}",
+  "greetingPlain": "Huu ni muhtasari wa pesa zako",
+  "overviewGroup": "Muhtasari",
+  "moneyGroup": "Usimamizi wa pesa",
+  "insightsGroup": "Maarifa",
+  "personalGroup": "Binafsi",
+  "collapseSidebar": "Kunja menyu",
+  "expandSidebar": "Panua menyu",
+  "last6Months": "Miezi 6 iliyopita",
+  "quickActions": "Vitendo vya haraka",
+  "sortBy": "Panga kwa",
+  "yourAccounts": "Akaunti zako",
+  "accountMenu": "Menyu ya akaunti",
+  "passwordRuleLength": "Angalau herufi 8",
+  "passwordRuleMatch": "Nywila zinafanana",
+  "verifyHint": "Huoni barua pepe? Angalia folda ya barua taka (spam).",
+  "budgetThisMonth": "Bajeti za mwezi kwa {currency}",
+  "@budgetThisMonth": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAdd": "Ongeza bajeti",
+  "budgetEmpty": "Bado hakuna bajeti",
+  "budgetAll": "Matumizi yote",
+  "budgetLimit": "Kikomo cha mwezi",
+  "budgetInvalid": "Weka kiasi kinachozidi sifuri",
+  "budgetSpent": "{spent} kati ya {limit} ({percent}%)",
+  "@budgetSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetLeft": "Imebaki {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "Umezidi bajeti kwa {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSubtitle": "Taarifa kutokana na miamala uliyorekodi",
+  "periodHeading": "Kipindi",
+  "presetToday": "Leo",
+  "presetYesterday": "Jana",
+  "presetLast7": "Siku 7 zilizopita",
+  "presetLast30": "Siku 30 zilizopita",
+  "presetThisWeek": "Wiki hii",
+  "presetLastWeek": "Wiki iliyopita",
+  "presetLastMonth": "Mwezi uliopita",
+  "presetThisYear": "Mwaka huu",
+  "presetLastYear": "Mwaka uliopita",
+  "presetCustom": "Kipindi maalum",
+  "pickDateRange": "Badilisha tarehe",
+  "customRangeNeeded": "Chagua tarehe ya kuanza na ya kumaliza ili uone taarifa yako.",
+  "allAccounts": "Akaunti zote",
+  "reportCurrencyNote": "Taarifa huonyesha sarafu moja kwa wakati mmoja. Kiasi hakibadilishwi kati ya sarafu.",
+  "noTxInPeriod": "Hakuna miamala katika kipindi hiki.",
+  "statementPreview": "Mwonekano wa taarifa",
+  "previewStatement": "Angalia taarifa",
+  "downloadPdf": "Pakua PDF",
+  "exportCsv": "Hamisha CSV",
+  "exportExcelCsv": "CSV ya Excel",
+  "shareStatement": "Shiriki",
+  "printStatement": "Chapisha",
+  "exportFailed": "Imeshindwa kutengeneza faili. Tafadhali jaribu tena.",
+  "shareFallback": "Kushiriki hakupatikani kwenye kivinjari hiki, kwa hiyo faili imepakuliwa.",
+  "printFailed": "Imeshindwa kufungua uchapishaji. Jaribu kupakua PDF badala yake.",
+  "stmtTitle": "Taarifa ya Fedha",
+  "stmtPreparedFor": "Imeandaliwa kwa",
+  "stmtGeneratedOn": "Imetolewa tarehe",
+  "stmtSummary": "Muhtasari",
+  "stmtTotalIncome": "Jumla ya mapato",
+  "stmtTotalExpenses": "Jumla ya matumizi",
+  "stmtTransfersNet": "Uhamisho (jumla)",
+  "stmtClosingBalance": "Salio la mwisho",
+  "stmtTransactions": "Miamala",
+  "stmtTime": "Muda",
+  "stmtDescription": "Maelezo",
+  "stmtType": "Aina",
+  "stmtBalance": "Salio",
+  "stmtTotals": "Jumla",
+  "stmtSpendingByCategory": "Matumizi kwa kundi",
+  "stmtIncomeBreakdown": "Mchanganuo wa mapato",
+  "stmtDailyTotals": "Jumla za kila siku",
+  "stmtBudgetPerformance": "Utendaji wa bajeti",
+  "stmtBudgetSpent": "Yaliyotumika kwenye kipindi",
+  "stmtBudgetRemaining": "Kilichobaki",
+  "stmtSavingsSummary": "Akaunti za akiba",
+  "stmtDisclaimer": "Salio huhesabiwa kutokana na miamala iliyorekodiwa kwenye HipoPesa. Halijathibitishwa na benki wala mtoa huduma wa pesa kwa simu.",
+  "exportReady": "{name} iko tayari.",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtPageOf": "Ukurasa {page} kati ya {pages}",
+  "@stmtPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingMorning": "Habari za asubuhi",
+  "greetingAfternoon": "Habari za mchana",
+  "greetingEvening": "Habari za jioni",
+  "hideBalance": "Ficha salio",
+  "showBalance": "Onyesha salio",
+  "balanceChangeThisMonth": "{percent} mwezi huu",
+  "@balanceChangeThisMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBudget": "Bajeti ya mwezi",
+  "manageBudgets": "Nenda kwenye bajeti",
+  "transferUnavailable": "Uhamisho unahitaji akaunti mbili zenye sarafu moja.",
+  "dateToday": "Leo",
+  "dateYesterday": "Jana",
+  "profilePhoto": "Picha ya wasifu",
+  "profilePhotoHint": "Inaonekana kwenye dashibodi yako. Inahifadhiwa kwenye kifaa hiki.",
+  "uploadPhoto": "Pakia picha",
+  "changePhoto": "Badilisha picha",
+  "removePhoto": "Ondoa",
+  "photoUpdated": "Picha ya wasifu imesasishwa.",
+  "photoRemoved": "Picha ya wasifu imeondolewa.",
+  "photoError": "Imeshindwa kutumia picha hiyo. Jaribu nyingine.",
+  "noAccountsInCurrency": "Bado hakuna akaunti ya {currency}. Ongeza moja kuona jumla ya {currency}.",
+  "@noAccountsInCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }
