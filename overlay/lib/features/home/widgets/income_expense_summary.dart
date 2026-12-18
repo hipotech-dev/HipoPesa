@@ -23,27 +23,31 @@ class IncomeExpenseSummary extends StatelessWidget {
     final range = monthRange(DateTime.now());
     final s = summarize(transactions, currency: currency, from: range.from, toExclusive: range.toExclusive);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: FinancialMetricCard(
-            icon: Icons.south_west,
-            color: AppColors.incomeText(brightness),
-            label: l10n.income,
-            amount: formatMinor(s.incomeMinor, currency, locale: lang),
+    // IntrinsicHeight: this sits in a scrolling column (unbounded height), where a
+    // stretched Row would be forced to infinite height. It keeps both cards equally tall.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: FinancialMetricCard(
+              icon: Icons.south_west,
+              color: AppColors.incomeText(brightness),
+              label: l10n.income,
+              amount: formatMinor(s.incomeMinor, currency, locale: lang),
+            ),
           ),
-        ),
-        const SizedBox(width: Space.md),
-        Expanded(
-          child: FinancialMetricCard(
-            icon: Icons.north_east,
-            color: AppColors.expenseText(brightness),
-            label: l10n.expense,
-            amount: formatMinor(s.expenseMinor, currency, locale: lang),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: FinancialMetricCard(
+              icon: Icons.north_east,
+              color: AppColors.expenseText(brightness),
+              label: l10n.expense,
+              amount: formatMinor(s.expenseMinor, currency, locale: lang),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
