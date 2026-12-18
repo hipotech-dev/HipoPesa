@@ -320,7 +320,6 @@
         "type": "String"
       }
     }
-<<<<<<< HEAD
   },
   "budgetsTab": "Budgets",
   "goalsTab": "Savings goals",
@@ -443,7 +442,4 @@
   "goalDeleteConfirm": "Delete this goal and its history?",
   "goalEntryDeposit": "Deposit",
   "goalEntryWithdrawal": "Withdrawal"
-=======
-  }
->>>>>>> origin/main
 }

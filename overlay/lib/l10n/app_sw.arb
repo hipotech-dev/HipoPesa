@@ -313,7 +313,6 @@
         "type": "String"
       }
     }
-<<<<<<< HEAD
   },
   "budgetsTab": "Bajeti",
   "goalsTab": "Malengo ya akiba",
@@ -436,7 +435,4 @@
   "goalDeleteConfirm": "Futa lengo hili na historia yake?",
   "goalEntryDeposit": "Amana",
   "goalEntryWithdrawal": "Utoaji"
-=======
-  }
->>>>>>> origin/main
 }
