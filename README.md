@@ -74,3 +74,29 @@ Active source is `overlay/lib` (setup.sh copies it over the generated project; t
 old Milestone 1 skeleton and is not used). The Home dashboard is composed from widgets in
 `overlay/lib/features/home/widgets/`. Balance visibility is stored under `settings.balanceHidden`.
 The dashboard search opens `/transactions?q=...`.
+
+## Milestone 4 - Budgets and savings goals
+Budgets page has two tabs: Budgets and Savings goals.
+
+**Budgets.** Daily, weekly, monthly and custom-period budgets, each for one category or all spending, one
+currency. Spending is always calculated from saved expense transactions (transfers and income never count; other
+currencies are never mixed in). Rules: device local time, midnight boundaries, weeks Monday-Sunday, a custom
+budget includes both its start and end day. Logic lives in `lib/features/budgets/budget_period.dart`.
+- Daily/weekly/monthly budgets repeat: the same limit applies to every day/week/month. The arrows move back
+  and forward through history, and past periods are recalculated from the transactions of that period. A change
+  to the limit applies to all periods, past ones included (limits are not versioned).
+- Custom budgets have fixed dates; they cannot be re-dated after saving (delete and create a new one).
+- The "per day left" hint divides what is left over the remaining days, today included.
+- The dashboard card shows the MONTHLY budgets only.
+- Budgets saved before this milestone have no `period` field and load as monthly; their ids are unchanged.
+
+**Savings goals.** Name, target, optional target date. Progress is never stored, always calculated:
+- Linked goal: the current balance of a chosen account (same currency).
+- Manual goal: deposits minus withdrawals the user records. These do not move money between accounts.
+- "Save X a month" is the remaining amount divided by calendar months left, rounded up.
+Deleting a goal also deletes its manual history. Deposits/withdrawals can be deleted, not edited.
+
+Firestore: `users/{uid}/budgets`, `users/{uid}/goals`, `users/{uid}/goalContributions`. **Republish
+`firestore.rules`** (budget ids and fields changed; goals are new). Rules are not yet tested in the emulator (Milestone 7).
+Run `./setup.sh` again to regenerate localisation. Not covered: goal contribution editing, a dashboard goals card,
+budget alerts (Milestone 5).

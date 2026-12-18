@@ -320,5 +320,126 @@
         "type": "String"
       }
     }
-  }
+  },
+  "budgetsTab": "Budgets",
+  "goalsTab": "Savings goals",
+  "periodDaily": "Daily",
+  "periodWeekly": "Weekly",
+  "periodMonthly": "Monthly",
+  "periodCustom": "Custom",
+  "budgetsIn": "Budgets in {currency}",
+  "@budgetsIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLimitAmount": "Spending limit",
+  "budgetStartDate": "Start date",
+  "budgetEndDate": "End date",
+  "budgetChooseDate": "Choose date",
+  "budgetDatesRequired": "Choose a start and an end date",
+  "budgetPerDay": "You can spend {amount} a day for the rest of the period",
+  "@budgetPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUpcoming": "Starts {date}",
+  "@budgetUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetEnded": "Ended {date}",
+  "@budgetEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPrevious": "Previous period",
+  "budgetNext": "Next period",
+  "budgetCurrent": "Current period",
+  "budgetEmptyBody": "Set a limit and your spending will be tracked against it.",
+  "goalAdd": "Add savings goal",
+  "goalEmpty": "No savings goals yet",
+  "goalEmptyBody": "Set a target and watch your savings grow.",
+  "goalName": "Goal name",
+  "goalNameRequired": "Enter a name",
+  "goalTarget": "Target amount",
+  "goalTargetDate": "Target date (optional)",
+  "goalClearDate": "Clear date",
+  "goalTracking": "How is progress tracked?",
+  "goalManual": "Add and withdraw myself",
+  "goalLinked": "Follow a savings account",
+  "goalChooseAccount": "Choose an account",
+  "goalNoAccounts": "You have no {currency} accounts to link yet.",
+  "@goalNoAccounts": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSaved": "{saved} of {target}",
+  "@goalSaved": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalToGo": "{amount} to go",
+  "@goalToGo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReached": "Goal reached",
+  "goalMonthly": "Save {amount} a month to get there",
+  "@goalMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDueOn": "Target date {date}",
+  "@goalDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalOverdue": "Target date passed",
+  "goalFollows": "Follows the balance of {account}",
+  "@goalFollows": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAccountMissing": "The linked account was not found. Edit the goal to link another.",
+  "goalDeposit": "Add money",
+  "goalWithdraw": "Withdraw",
+  "goalAmount": "Amount",
+  "goalTooMuch": "You cannot withdraw more than is saved",
+  "goalHistory": "History",
+  "goalDeleteConfirm": "Delete this goal and its history?",
+  "goalEntryDeposit": "Deposit",
+  "goalEntryWithdrawal": "Withdrawal"
 }

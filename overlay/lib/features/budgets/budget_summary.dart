@@ -1,7 +1,11 @@
 import '../finance/domain/finance_models.dart';
 import 'budget_data.dart';
+import 'budget_period.dart';
 
 /// One overall figure for the dashboard, for a single currency.
+///
+/// Only MONTHLY budgets are used: the dashboard card is the monthly budget, and
+/// daily, weekly or custom budgets have their own windows on the Budgets page.
 ///
 /// - If an "all spending" budget exists it IS the overall limit: category budgets
 ///   are slices of that same spending, so adding them would count it twice.
@@ -34,7 +38,7 @@ BudgetSummary? summarizeBudgets(
 ) {
   final mine = [
     for (final b in budgets)
-      if (b.currency == currency && b.amountMinor > 0) b,
+      if (b.currency == currency && b.period == BudgetPeriod.monthly && b.amountMinor > 0) b,
   ];
   if (mine.isEmpty) return null;
 
