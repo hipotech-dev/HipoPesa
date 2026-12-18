@@ -15,17 +15,37 @@ import '../finance/presentation/format_helpers.dart';
 import '../finance/presentation/tx_tile.dart';
 
 class TransactionsPage extends ConsumerStatefulWidget {
-  const TransactionsPage({super.key});
+  /// [initialQuery] pre-fills the search box (the dashboard search opens this page with it).
+  const TransactionsPage({super.key, this.initialQuery});
+  final String? initialQuery;
 
   @override
   ConsumerState<TransactionsPage> createState() => _TransactionsPageState();
 }
 
 class _TransactionsPageState extends ConsumerState<TransactionsPage> {
-  String _query = '';
+  late final TextEditingController _searchController = TextEditingController(text: widget.initialQuery ?? '');
+  late String _query = widget.initialQuery ?? '';
   TxType? _type;
   String? _accountId;
   TxSort _sort = TxSort.newest;
+
+  @override
+  void didUpdateWidget(TransactionsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The tab stays alive, so a new search from the dashboard arrives as a changed argument.
+    if (widget.initialQuery != oldWidget.initialQuery) {
+      final query = widget.initialQuery ?? '';
+      _searchController.text = query;
+      setState(() => _query = query);
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +123,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
           children: [
             Expanded(
               child: TextField(
+                controller: _searchController,
                 onChanged: (v) => setState(() => _query = v),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l10n.searchHint),

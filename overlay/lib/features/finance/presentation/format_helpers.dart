@@ -9,6 +9,24 @@ String languageCodeOf(BuildContext context) => Localizations.localeOf(context).l
 String formatDate(BuildContext context, DateTime date) =>
     DateFormat.yMMMd(languageCodeOf(context)).format(date);
 
+/// "Today, 9:30 AM", "Yesterday, 11:20 PM" or "25 May, 4:15 PM" (device time).
+String formatRelativeDateTime(BuildContext context, DateTime date) {
+  final l10n = AppLocalizations.of(context);
+  final lang = languageCodeOf(context);
+  final local = date.toLocal();
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(local.year, local.month, local.day);
+  final time = DateFormat.jm(lang).format(local);
+  final diff = today.difference(day).inDays;
+  final label = diff == 0
+      ? l10n.dateToday
+      : diff == 1
+          ? l10n.dateYesterday
+          : DateFormat.MMMd(lang).format(local);
+  return '$label, $time';
+}
+
 String accountTypeLabel(AppLocalizations l10n, AccountType t) => switch (t) {
       AccountType.cash => l10n.typeCash,
       AccountType.bank => l10n.typeBank,

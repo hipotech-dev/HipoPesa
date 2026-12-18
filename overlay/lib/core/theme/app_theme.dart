@@ -129,9 +129,24 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: AppColors.accentSoft(brightness),
+        indicatorShape: const StadiumBorder(),
         elevation: 0,
         height: 68,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: Sizes.icon + 2,
+            color: states.contains(WidgetState.selected) ? AppColors.accent(brightness) : muted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: states.contains(WidgetState.selected) ? AppColors.accent(brightness) : muted,
+          ),
+        ),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: muted,

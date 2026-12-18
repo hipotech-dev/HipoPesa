@@ -85,7 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => AppShell(location: state.matchedLocation, child: shell),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.home, builder: (context, state) => const HomePage())]),
-          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.transactions, builder: (context, state) => const TransactionsPage())]),
+          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.transactions, builder: (context, state) => TransactionsPage(initialQuery: state.uri.queryParameters['q']))]),
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.budgets, builder: (context, state) => const BudgetsPage())]),
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.reports, builder: (context, state) => const ReportsPage())]),
           StatefulShellBranch(routes: [GoRoute(path: AppRoutes.profile, builder: (context, state) => const ProfilePage())]),
