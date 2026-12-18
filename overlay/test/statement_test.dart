@@ -291,7 +291,7 @@ void main() {
       final labels = StatementLabels.english();
       final many = [
         for (var i = 0; i < 120; i++)
-          tx('t$i', i.isEven ? TxType.expense : TxType.income, 1000 + i, DateTime(2026, 5, 1 + i % 28, 8), category: i.isEven ? 'food' : 'salary', title: 'Item $i \u2192 test'),
+          tx('t$i', i.isEven ? TxType.expense : TxType.income, 1000 + i, DateTime(2026, 5, 1 + i % 28, 8), category: i.isEven ? 'food' : 'salary', title: 'Item $i > test'),
       ];
       for (final list in [const <MoneyTransaction>[], many]) {
         final s = buildStatement(
