@@ -16,6 +16,9 @@ Account _acc(String id, int opening, {String currency = 'TZS', AccountType type 
       createdAt: DateTime(2026, 1, 1),
     );
 
+/// The tappable Details button (the invisible placeholder that reserves its space has no key).
+final _details = find.byKey(const ValueKey('details'));
+
 Finder _card(String id) => find.byKey(ValueKey('account-card-$id'));
 
 /// The foreground card is the lowest one in the stack.
@@ -41,7 +44,7 @@ void main() {
     await pumpApp(tester, finance: InMemoryFinanceRepository(accounts: [_acc('a1', 100000)]));
     expect(find.byType(AccountCardStack), findsOneWidget);
     expect(_card('a1'), findsOneWidget);
-    expect(find.text('Details'), findsOneWidget);
+    expect(_details, findsOneWidget);
   });
 
   testApp('cards are real accounts and the front one shows its own balance', (tester) async {
@@ -127,7 +130,7 @@ void main() {
     expect(find.byType(AccountCardStack), findsOneWidget); // still on the dashboard
     expect(find.text('TSh 250,000'), findsOneWidget); // a2 now in front
 
-    await tapAndSettle(tester, find.text('Details'));
+    await tapAndSettle(tester, _details);
     expect(find.byType(AccountCardStack), findsNothing); // account page opened
   });
 
