@@ -101,8 +101,6 @@ class PinGateController extends Notifier<PinGateState> with WidgetsBindingObserv
     _expiryTimer = null;
   }
 
-  String get _locale => ref.read(settingsControllerProvider).locale.languageCode;
-
   Future<void> _load(int gen) async {
     try {
       var status = await _backend.status();
@@ -308,6 +306,8 @@ class PinGateController extends Notifier<PinGateState> with WidgetsBindingObserv
   }
 
   @override
+  // The notifier's own `state` field would be shadowed by the framework's parameter name.
+  // ignore: avoid_renaming_method_parameters
   void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
     if (state.gate != PinGate.unlocked) return;
     switch (lifecycle) {
