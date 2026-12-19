@@ -6,7 +6,7 @@ import {doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch, Timestamp, 
 
 let env: RulesTestEnvironment;
 const nowSec = () => Math.floor(Date.now() / 1000);
-const EPOCH = Timestamp.fromMillisecondsSinceEpoch(0);
+const EPOCH = Timestamp.fromMillis(0);
 const HASH = 'A'.repeat(43) + '=';
 const OTHER_HASH = 'B'.repeat(43) + '=';
 const SALT = 'C'.repeat(22) + '==';
