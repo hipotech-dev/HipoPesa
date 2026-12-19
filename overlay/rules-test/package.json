@@ -2,6 +2,7 @@
   "name": "hipopesa-rules-test",
   "private": true,
   "scripts": {
+    "pretest": "node -e \"require('fs').copyFileSync('../firestore.rules','firestore.rules')\"",
     "test": "firebase emulators:exec --only firestore --project demo-hipopesa \"vitest run\""
   },
   "devDependencies": {

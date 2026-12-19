@@ -253,8 +253,10 @@ void main() {
       await container.read(autoLockProvider.notifier).set(0);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
       expect(backend.unlocked, isFalse);
+      // Flutter draws no frames while the app is hidden, so come back to see the lock screen.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
       expect(find.text('Enter your four-digit PIN'), findsOneWidget);
     });
 

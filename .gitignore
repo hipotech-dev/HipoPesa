@@ -5,3 +5,5 @@ overlay/env/dev.json
 env/dev.json
 .DS_Store
 Thumbs.db
+
+overlay/rules-test/firestore.rules

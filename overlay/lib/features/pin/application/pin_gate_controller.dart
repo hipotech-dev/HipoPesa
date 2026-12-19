@@ -81,6 +81,11 @@ class PinGateController extends Notifier<PinGateState> with WidgetsBindingObserv
       _observing = false;
     });
 
+    // Changing the auto-lock time while unlocked applies straight away, not after the old timer runs out.
+    ref.listen<int>(autoLockProvider, (previous, next) {
+      if (previous != next && state.gate == PinGate.unlocked) _armTimers();
+    });
+
     final mode = ref.watch(pinModeProvider);
     final uid = ref.watch(authControllerProvider.select((s) => (s.user?.emailVerified ?? false) ? s.user?.uid : null));
     if (mode == PinMode.off || uid == null) return const PinGateState(PinGate.unlocked);
