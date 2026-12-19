@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/sound/sound_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -70,7 +71,12 @@ class AccountCardStack extends ConsumerWidget {
     var selected = accounts.indexWhere((a) => a.id == selectedId);
     if (selected < 0) selected = 0; // new, renamed-away or deleted selection
 
-    void select(int index) => ref.read(selectedAccountCardProvider.notifier).select(accounts[index].id);
+    // The card brought to the front plays its own chime.
+    void select(int index) {
+      ref.read(appSoundsProvider).card(index);
+      ref.read(selectedAccountCardProvider.notifier).select(accounts[index].id);
+    }
+
     void step(int delta) => select((selected + delta + count) % count);
 
     final reduced = Motion.reduced(context);
@@ -137,6 +143,7 @@ class AccountCardStack extends ConsumerWidget {
                                 l10n: l10n,
                                 onSelect: () => select(i),
                                 onNext: () => step(1),
+                                onChime: () => ref.read(appSoundsProvider).card(i),
                                 count: count,
                               ),
                           ],
@@ -182,6 +189,7 @@ class AccountCardStack extends ConsumerWidget {
     required AppLocalizations l10n,
     required VoidCallback onSelect,
     required VoidCallback onNext,
+    required VoidCallback onChime,
     required int count,
   }) {
     final visible = depth <= layers;
@@ -219,7 +227,14 @@ class AccountCardStack extends ConsumerWidget {
             lang: lang,
             // Front card: a tap shows the next account (or opens it when it is the
             // only one). Cards behind come forward. "Details" always opens the account.
-            onTap: front ? (count > 1 ? onNext : openDetails) : onSelect,
+            onTap: front
+                ? (count > 1
+                    ? onNext
+                    : () {
+                        onChime();
+                        openDetails();
+                      })
+                : onSelect,
             onOpenDetails: openDetails,
             canAdvance: count > 1,
           ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_router.dart';
 import '../../core/settings/settings_controller.dart';
+import '../../core/sound/sound_service.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_shell.dart';
@@ -22,6 +23,7 @@ class SettingsPage extends ConsumerWidget {
     final controller = ref.read(settingsControllerProvider.notifier);
     final alerts = ref.watch(alertPreferencesProvider);
     final alertController = ref.read(alertPreferencesProvider.notifier);
+    final soundOn = ref.watch(soundEnabledProvider);
     final titleStyle = Theme.of(context).textTheme.titleMedium;
 
     return Scaffold(
@@ -100,6 +102,14 @@ class SettingsPage extends ConsumerWidget {
                       ],
                     ),
                   ],
+                )),
+                const SizedBox(height: Space.lg),
+                _section(Icons.volume_up_outlined, l10n.soundsSection, titleStyle, SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.soundsEnabled),
+                  subtitle: Text(l10n.soundsHint),
+                  value: soundOn,
+                  onChanged: ref.read(soundEnabledProvider.notifier).set,
                 )),
                 const SizedBox(height: Space.lg),
                 SurfaceCard(
