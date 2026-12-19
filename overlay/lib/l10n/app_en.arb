@@ -306,7 +306,7 @@
   "dateToday": "Today",
   "dateYesterday": "Yesterday",
   "profilePhoto": "Profile photo",
-  "profilePhotoHint": "Shown on your dashboard. Saved on this device.",
+  "profilePhotoHint": "Shown on your dashboard and on every device you sign in on.",
   "uploadPhoto": "Upload photo",
   "changePhoto": "Change photo",
   "removePhoto": "Remove",
@@ -547,5 +547,6 @@
   "alertsHint": "No sounds or pop-ups. Alerts are saved when the app is open and shown with the bell.",
   "alertsBudgets": "Budget alerts",
   "alertsGoals": "Savings goal alerts",
-  "alertsWarnAt": "Warn me when a budget reaches"
+  "alertsWarnAt": "Warn me when a budget reaches",
+  "photoNotSynced": "Saved on this device, but not to your account yet, so your other devices will not show it. Check your connection and try again."
 }

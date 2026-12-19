@@ -299,7 +299,7 @@
   "dateToday": "Leo",
   "dateYesterday": "Jana",
   "profilePhoto": "Picha ya wasifu",
-  "profilePhotoHint": "Inaonekana kwenye dashibodi yako. Inahifadhiwa kwenye kifaa hiki.",
+  "profilePhotoHint": "Inaonekana kwenye dashibodi yako na kwenye kila kifaa unachoingia.",
   "uploadPhoto": "Pakia picha",
   "changePhoto": "Badilisha picha",
   "removePhoto": "Ondoa",
@@ -540,5 +540,6 @@
   "alertsHint": "Hakuna sauti wala madirisha ibukizi. Arifa huhifadhiwa programu ikiwa wazi na kuonyeshwa kwenye kengele.",
   "alertsBudgets": "Arifa za bajeti",
   "alertsGoals": "Arifa za malengo ya akiba",
-  "alertsWarnAt": "Nionye bajeti inapofikia"
+  "alertsWarnAt": "Nionye bajeti inapofikia",
+  "photoNotSynced": "Imehifadhiwa kwenye kifaa hiki, lakini bado haijahifadhiwa kwenye akaunti yako, kwa hiyo vifaa vyako vingine havitaiona. Angalia mtandao wako na ujaribu tena."
 }
