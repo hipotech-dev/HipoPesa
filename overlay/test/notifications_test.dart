@@ -8,6 +8,7 @@ import 'package:hipopesa/features/notifications/alert_settings.dart';
 import 'package:hipopesa/features/notifications/alert_text.dart';
 import 'package:hipopesa/features/notifications/app_notification.dart';
 import 'package:hipopesa/l10n/generated/app_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'support/test_app.dart';
 
@@ -16,6 +17,13 @@ AppNotification _note(AlertType type, Map<String, Object?> data) =>
 
 void main() {
   group('alert text', () {
+    // The app loads date formats through its localisation delegates; a plain
+    // unit test has to do it itself.
+    setUpAll(() async {
+      await initializeDateFormatting('en');
+      await initializeDateFormatting('sw');
+    });
+
     test('budget warning in English and Kiswahili', () async {
       final en = await AppLocalizations.delegate.load(const Locale('en'));
       final sw = await AppLocalizations.delegate.load(const Locale('sw'));
