@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -44,17 +46,14 @@ class AccountCardStack extends ConsumerWidget {
   const AccountCardStack({super.key, required this.data});
   final FinanceData data;
 
-  /// Cards are never stretched beyond this on tablets and desktops.
+  /// Cards are never stretched beyond this: phones/tablets (compact) ...
   static const double maxCardWidth = 440;
 
-  /// How much of each card behind the front one stays visible.
-  static const double _peek = 34;
+  /// ... and wide desktop columns.
+  static const double maxWideCardWidth = 660;
 
-  /// Cards visible behind the front one. Any further accounts wait invisibly
-  /// behind the last layer, so the stack stays tidy however many accounts exist.
-  static const int _maxLayers = 2;
-
-  static const double _layerInset = 14;
+  /// Column width from which the roomier desktop composition is used.
+  static const double wideFrom = 560;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,7 +73,6 @@ class AccountCardStack extends ConsumerWidget {
     void select(int index) => ref.read(selectedAccountCardProvider.notifier).select(accounts[index].id);
     void step(int delta) => select((selected + delta + count) % count);
 
-    final layers = math.min(count - 1, _maxLayers);
     final reduced = Motion.reduced(context);
     final duration = reduced ? Duration.zero : Motion.slow;
 
@@ -89,10 +87,17 @@ class AccountCardStack extends ConsumerWidget {
         const SizedBox(height: Space.sm),
         LayoutBuilder(
           builder: (context, constraints) {
-            final width = math.min(constraints.maxWidth, maxCardWidth);
+            // Wide columns (desktop) get larger, flatter cards with three layers
+            // showing behind; narrow ones keep the compact phone stack.
+            final wide = constraints.maxWidth >= wideFrom;
+            final width = math.min(constraints.maxWidth, wide ? maxWideCardWidth : maxCardWidth);
+            final layers = math.min(count - 1, wide ? 3 : 2);
+            final peek = wide ? 36.0 : 34.0;
+            final layerInset = wide ? 24.0 : 14.0;
             final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-            final cardHeight = (width * 0.56).clamp(176.0, 214.0).toDouble() * textScale.clamp(1.0, 1.3).toDouble();
-            final stackHeight = cardHeight + layers * _peek;
+            final baseHeight = wide ? (width * 0.33).clamp(190.0, 224.0) : (width * 0.56).clamp(176.0, 214.0);
+            final cardHeight = baseHeight.toDouble() * textScale.clamp(1.0, 1.3).toDouble();
+            final stackHeight = cardHeight + layers * peek;
 
             // Back to front, so the foreground card paints last.
             final order = List<int>.generate(count, (i) => i)
@@ -104,15 +109,11 @@ class AccountCardStack extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Horizontal drag only, so vertical scrolling is never intercepted.
-                    GestureDetector(
-                      onHorizontalDragEnd: count < 2
-                          ? null
-                          : (details) {
-                              final v = details.primaryVelocity ?? 0;
-                              if (v <= -250) step(1);
-                              if (v >= 250) step(-1);
-                            },
+                    // Horizontal drag, trackpad swipe and arrow keys only, so
+                    // vertical scrolling is never intercepted.
+                    _SwipeSurface(
+                      enabled: count > 1,
+                      onStep: step,
                       child: SizedBox(
                         height: stackHeight,
                         child: Stack(
@@ -124,6 +125,9 @@ class AccountCardStack extends ConsumerWidget {
                                 account: accounts[i],
                                 depth: _depth(i, selected, count),
                                 layers: layers,
+                                peek: peek,
+                                layerInset: layerInset,
+                                wide: wide,
                                 cardHeight: cardHeight,
                                 styleIndex: i,
                                 brightness: brightness,
@@ -165,6 +169,9 @@ class AccountCardStack extends ConsumerWidget {
     required Account account,
     required int depth,
     required int layers,
+    required double peek,
+    required double layerInset,
+    required bool wide,
     required double cardHeight,
     required int styleIndex,
     required Brightness brightness,
@@ -177,7 +184,7 @@ class AccountCardStack extends ConsumerWidget {
     final visible = depth <= layers;
     final slot = math.min(depth, layers);
     final front = depth == 0;
-    final inset = slot * _layerInset;
+    final inset = slot * layerInset;
 
     return AnimatedPositioned(
       key: ValueKey('account-card-${account.id}'),
@@ -185,7 +192,7 @@ class AccountCardStack extends ConsumerWidget {
       curve: Motion.curve,
       left: inset,
       right: inset,
-      top: (layers - slot) * _peek,
+      top: (layers - slot) * peek,
       height: cardHeight,
       child: AnimatedOpacity(
         duration: duration,
@@ -198,6 +205,7 @@ class AccountCardStack extends ConsumerWidget {
             front: front,
             visible: visible,
             slot: slot,
+            wide: wide,
             styleIndex: styleIndex,
             brightness: brightness,
             duration: duration,
@@ -220,6 +228,7 @@ class _AccountCardFace extends StatelessWidget {
     required this.front,
     required this.visible,
     required this.slot,
+    required this.wide,
     required this.styleIndex,
     required this.brightness,
     required this.duration,
@@ -234,6 +243,7 @@ class _AccountCardFace extends StatelessWidget {
   final bool front;
   final bool visible;
   final int slot;
+  final bool wide;
   final int styleIndex;
   final Brightness brightness;
   final Duration duration;
@@ -334,11 +344,11 @@ class _AccountCardFace extends StatelessWidget {
                 minScaleFactor: 1,
                 maxScaleFactor: 1.3,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+                  padding: EdgeInsets.fromLTRB(wide ? 26 : 18, 10, wide ? 26 : 18, wide ? 18 : 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _TopRow(account: account, typeLabel: typeLabel),
+                      _TopRow(account: account, typeLabel: typeLabel, wide: wide),
                       const Spacer(),
                       _BalanceArea(
                         accountId: account.id,
@@ -346,6 +356,7 @@ class _AccountCardFace extends StatelessWidget {
                         hidden: hidden,
                         text: balanceText,
                         duration: duration,
+                        wide: wide,
                       ),
                       const SizedBox(height: Space.sm),
                       Row(
@@ -439,9 +450,10 @@ class _AccountCardFace extends StatelessWidget {
 }
 
 class _TopRow extends StatelessWidget {
-  const _TopRow({required this.account, required this.typeLabel});
+  const _TopRow({required this.account, required this.typeLabel, required this.wide});
   final Account account;
   final String typeLabel;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -459,7 +471,7 @@ class _TopRow extends StatelessWidget {
             account.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700, letterSpacing: -0.1),
+            style: TextStyle(color: Colors.white, fontSize: wide ? 17 : 15.5, fontWeight: FontWeight.w700, letterSpacing: -0.1),
           ),
         ),
         const SizedBox(width: Space.sm),
@@ -492,7 +504,9 @@ class _BalanceArea extends StatelessWidget {
     required this.hidden,
     required this.text,
     required this.duration,
+    required this.wide,
   });
+  final bool wide;
   final String accountId;
   final bool front;
   final bool hidden;
@@ -502,7 +516,7 @@ class _BalanceArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
+      height: wide ? 48 : 40,
       child: AnimatedSwitcher(
         duration: duration,
         layoutBuilder: (current, previous) => Stack(
@@ -517,12 +531,12 @@ class _BalanceArea extends StatelessWidget {
                 child: Text(
                   hidden ? maskedAmount : text!,
                   semanticsLabel: hidden ? '' : null,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 30,
+                    fontSize: wide ? 38 : 30,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.8,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               )
@@ -706,3 +720,63 @@ const _cardStyles = <_CardStyle>[
     glowAlignment: Alignment(-1.0, 1.1),
   ),
 ];
+
+/// Drag, trackpad (horizontal scroll) and arrow-key navigation for the stack.
+/// Only horizontal input is claimed, so the page still scrolls vertically.
+class _SwipeSurface extends StatefulWidget {
+  const _SwipeSurface({required this.enabled, required this.onStep, required this.child});
+  final bool enabled;
+  final void Function(int delta) onStep;
+  final Widget child;
+
+  @override
+  State<_SwipeSurface> createState() => _SwipeSurfaceState();
+}
+
+class _SwipeSurfaceState extends State<_SwipeSurface> {
+  DateTime _lastStep = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// One trackpad swipe fires a stream of scroll events; take only the first.
+  void _step(int delta) {
+    final now = DateTime.now();
+    if (now.difference(_lastStep).inMilliseconds < 450) return;
+    _lastStep = now;
+    widget.onStep(delta);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+          widget.onStep(1);
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+          widget.onStep(-1);
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Listener(
+        onPointerSignal: (event) {
+          if (event is! PointerScrollEvent) return;
+          final dx = event.scrollDelta.dx;
+          if (dx.abs() < 8 || dx.abs() <= event.scrollDelta.dy.abs()) return;
+          GestureBinding.instance.pointerSignalResolver.register(event, (_) => _step(dx > 0 ? 1 : -1));
+        },
+        child: GestureDetector(
+          onHorizontalDragEnd: (details) {
+            final v = details.primaryVelocity ?? 0;
+            if (v <= -250) _step(1);
+            if (v >= 250) _step(-1);
+          },
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}

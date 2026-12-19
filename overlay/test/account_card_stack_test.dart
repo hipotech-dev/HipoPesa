@@ -109,4 +109,22 @@ void main() {
     await tapAndSettle(tester, find.text('Details'));
     expect(find.byType(AccountCardStack), findsNothing); // account page opened
   });
+
+  testApp('desktop two-column layout keeps the stack in the left column without overflow', (tester) async {
+    final repo = InMemoryFinanceRepository(
+      accounts: [for (var i = 1; i <= 4; i++) _acc('a$i', i * 10000)],
+    );
+    await pumpApp(tester, finance: repo, size: const Size(1440, 1000));
+    expect(tester.takeException(), isNull);
+
+    final stack = tester.getRect(find.byType(AccountCardStack));
+    final front = tester.getRect(_card('a1'));
+    expect(front.width, lessThanOrEqualTo(AccountCardStack.maxWideCardWidth));
+    expect(stack.right, lessThan(1440 * 0.7)); // left column, not full width
+
+    await tapAndSettle(tester, find.byTooltip('Next account'));
+    expect(find.text('TSh 20,000'), findsOneWidget);
+    expect(find.text('TSh 100,000'), findsOneWidget); // total unchanged
+    expect(tester.takeException(), isNull);
+  });
 }
