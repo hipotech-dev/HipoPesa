@@ -6,6 +6,12 @@ abstract final class Env {
   static const appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
   static const useEmulators = bool.fromEnvironment('USE_EMULATORS');
 
+  /// PIN protection rollout: `off` (default, nothing changes for anyone), `optional`
+  /// (users are offered a PIN and may skip), `required` (setup cannot be skipped).
+  /// Publish firestore.rules (and let its tests pass) BEFORE leaving `off`.
+  static const pinMode = String.fromEnvironment('PIN_MODE', defaultValue: 'off');
+
+
   static const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const _appId = String.fromEnvironment('FIREBASE_APP_ID');
   static const _senderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');

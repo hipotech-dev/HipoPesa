@@ -566,5 +566,98 @@
         "type": "String"
       }
     }
+  },
+  "pinSetupTitle": "Tengeneza PIN yako",
+  "pinSetupIntro": "Chagua PIN ya tarakimu nne kuingia HipoPesa haraka na kwa usalama. Kwenye kifaa kipya bado utaingia kwa barua pepe na nenosiri.",
+  "pinConfirmTitle": "Thibitisha PIN yako",
+  "pinConfirmIntro": "Ingiza tarakimu nne zilezile tena.",
+  "pinEnterTitle": "Ingiza PIN yako ya tarakimu nne",
+  "pinGreeting": "Habari, {name}",
+  "@pinGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGreetingNoName": "Karibu tena",
+  "pinForgot": "Umesahau PIN?",
+  "pinIncorrect": "PIN si sahihi. Jaribu tena.",
+  "pinMismatch": "PIN hazilingani. Anza upya.",
+  "pinTooSimple": "Chagua PIN isiyo na tarakimu zinazojirudia au zinazofuatana.",
+  "pinCooldown": "Majaribio mengi mno. Jaribu tena baada ya {time}.",
+  "@pinCooldown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pinDisabledMessage": "PIN yako imefungwa kwa sababu ya majaribio mengi. Ibadilishe kwa msimbo utakaotumwa kwenye barua pepe yako.",
+  "pinSkipForNow": "Ruka kwa sasa",
+  "pinSetupFailed": "Hatukuweza kuhifadhi PIN yako. Angalia mtandao wako kisha jaribu tena.",
+  "pinServiceUnavailable": "Hatuwezi kufikia huduma ya usalama. Angalia mtandao wako kisha jaribu tena.",
+  "pinRetry": "Jaribu tena",
+  "pinCancel": "Ghairi",
+  "pinReauthTitle": "Ingia tena",
+  "pinReauthBody": "Ili kulinda pesa zako, thibitisha kifaa hiki kwa kuingia tena kwa barua pepe na nenosiri.",
+  "pinDigitsEntered": "Tarakimu {count} kati ya {total} zimeingizwa",
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pinKeyDelete": "Futa",
+  "pinChecking": "Inakagua…",
+  "recoverTitle": "Weka PIN mpya",
+  "recoverIntro": "Ingiza nenosiri la akaunti yako kuthibitisha ni wewe, kisha chagua PIN mpya.",
+  "recoverNewPinTitle": "Tengeneza PIN mpya",
+  "recoverConfirmTitle": "Thibitisha PIN yako mpya",
+  "recoverDoneTitle": "PIN imebadilishwa",
+  "recoverDoneBody": "PIN yako imebadilishwa kikamilifu. Tumekutumia taarifa ya usalama kwa barua pepe.",
+  "recoverContinue": "Endelea HipoPesa",
+  "recoverBack": "Rudi kwenye PIN",
+  "securityTitle": "Usalama",
+  "securityAutoLock": "Funga programu baada ya",
+  "securityAutoLockNow": "Mara tu ninapoondoka",
+  "securityAfterMinutes": "{minutes, plural, =1{Dakika 1} other{Dakika {minutes}}}",
+  "@securityAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "securityLockNow": "Funga sasa",
+  "securityChangePin": "Badilisha PIN",
+  "securityChangePinHint": "Utathibitisha nenosiri lako kwanza.",
+  "securityDevices": "Vifaa vyako",
+  "securityThisDevice": "Kifaa hiki",
+  "securityRevoke": "Ondoa",
+  "securityDevicesEmpty": "Bado hakuna vifaa.",
+  "securityRevokeTitle": "Kuondoa kifaa hiki?",
+  "securityRevokeBody": "Kitapoteza ufikiaji wa data yako ya kifedha na lazima kiingie tena kwa barua pepe na nenosiri.",
+  "securityNotEnabled": "Ulinzi wa PIN haujawashwa kwenye toleo hili.",
+  "securityRecentActivity": "Shughuli za hivi karibuni za usalama",
+  "securityEventPinCreated": "PIN imetengenezwa",
+  "securityEventPinChanged": "PIN imebadilishwa",
+  "securityEventDeviceAdded": "Kifaa kimeongezwa",
+  "securityEventDeviceRevoked": "Kifaa kimeondolewa",
+  "recoverPasswordLabel": "Nenosiri",
+  "recoverConfirm": "Thibitisha",
+  "recoverWrongPassword": "Nenosiri si sahihi.",
+  "recoverSessionExpired": "Imechukua muda mrefu. Ingiza nenosiri lako tena.",
+  "securitySignedInAgo": "Uliingia {time} iliyopita",
+  "@securitySignedInAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -17,6 +17,11 @@ import '../../features/finance/presentation/accounts_page.dart';
 import '../../features/finance/presentation/transaction_form_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/notifications/notifications_page.dart';
+import '../../features/pin/application/pin_gate_controller.dart';
+import '../../features/pin/domain/pin_models.dart';
+import '../../features/pin/presentation/pin_pages.dart';
+import '../../features/pin/presentation/pin_recover_page.dart';
+import '../../features/pin/presentation/security_page.dart';
 import '../../features/profile/profile_page.dart';
 import '../../features/reports/presentation/statement_page.dart';
 import '../../features/reports/reports_page.dart';
@@ -31,6 +36,12 @@ abstract final class AppRoutes {
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
   static const verifyEmail = '/verify-email';
+
+  static const pinSetup = '/pin/setup';
+  static const pinUnlock = '/pin/unlock';
+  static const pinRecover = '/pin/recover';
+  static const pinProblem = '/pin/problem';
+  static const security = '/security';
 
   static const home = '/home';
   static const transactions = '/transactions';
@@ -50,9 +61,9 @@ abstract final class AppRoutes {
   static const publicPaths = {login, register, forgotPassword};
 }
 
-/// Decides where a user may be, based only on their authentication state.
-/// Exposed for unit testing.
-String? authRedirect(AuthState auth, String location) {
+/// Decides where a user may be, based on their authentication state and, once
+/// signed in with a verified email, the PIN gate. Exposed for unit testing.
+String? authRedirect(AuthState auth, String location, {PinGate pin = PinGate.unlocked}) {
   switch (auth.status) {
     case AuthStatus.unknown:
       return location == AppRoutes.splash ? null : AppRoutes.splash;
@@ -61,28 +72,50 @@ String? authRedirect(AuthState auth, String location) {
     case AuthStatus.signedIn:
       final verified = auth.user?.emailVerified ?? false;
       if (!verified) return location == AppRoutes.verifyEmail ? null : AppRoutes.verifyEmail;
-      final onAuthScreen = AppRoutes.publicPaths.contains(location) ||
-          location == AppRoutes.verifyEmail ||
-          location == AppRoutes.splash;
-      return onAuthScreen ? AppRoutes.home : null;
+      switch (pin) {
+        case PinGate.loading:
+          return location == AppRoutes.splash ? null : AppRoutes.splash;
+        case PinGate.problem:
+          return location == AppRoutes.pinProblem ? null : AppRoutes.pinProblem;
+        case PinGate.needsSetup:
+          return location == AppRoutes.pinSetup ? null : AppRoutes.pinSetup;
+        case PinGate.locked:
+          return (location == AppRoutes.pinUnlock || location == AppRoutes.pinRecover) ? null : AppRoutes.pinUnlock;
+        case PinGate.unlocked:
+          final onAuthScreen = AppRoutes.publicPaths.contains(location) ||
+              location == AppRoutes.verifyEmail ||
+              location == AppRoutes.splash;
+          // The recovery screens double as "change PIN" for an unlocked user.
+          final onPinScreen = location.startsWith('/pin/') && location != AppRoutes.pinRecover;
+          return (onAuthScreen || onPinScreen) ? AppRoutes.home : null;
+      }
   }
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen<AuthState>(authControllerProvider, (previous, next) => refresh.value++);
+  ref.listen<PinGateState>(pinGateProvider, (previous, next) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
     initialLocation: AppRoutes.home,
     refreshListenable: refresh,
-    redirect: (context, state) => authRedirect(ref.read(authControllerProvider), state.matchedLocation),
+    redirect: (context, state) => authRedirect(
+      ref.read(authControllerProvider),
+      state.matchedLocation,
+      pin: ref.read(pinGateProvider).gate,
+    ),
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashPage()),
       GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginPage()),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const RegisterPage()),
       GoRoute(path: AppRoutes.forgotPassword, builder: (context, state) => const ForgotPasswordPage()),
       GoRoute(path: AppRoutes.verifyEmail, builder: (context, state) => const VerifyEmailPage()),
+      GoRoute(path: AppRoutes.pinSetup, builder: (context, state) => const PinSetupPage()),
+      GoRoute(path: AppRoutes.pinUnlock, builder: (context, state) => const PinUnlockPage()),
+      GoRoute(path: AppRoutes.pinRecover, builder: (context, state) => const PinRecoverPage()),
+      GoRoute(path: AppRoutes.pinProblem, builder: (context, state) => const PinProblemPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(location: state.matchedLocation, child: shell),
         branches: [
@@ -105,6 +138,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _page(
           state,
           AppShell(location: state.matchedLocation, bottomBar: false, child: const NotificationsPage()),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.security,
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: const SecurityPage()),
         ),
       ),
       GoRoute(

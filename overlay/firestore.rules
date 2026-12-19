@@ -2,8 +2,171 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Signed in as this user with a verified email. Enough for non-financial documents.
     function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    // ------------------------------------------------------------------
+    // PIN protection, enforced entirely by these rules (no server code).
+    //
+    // users/{uid}/security/gate     readable  salt, KDF cost, failed-attempt counter
+    // users/{uid}/security/pin      NOT readable  PBKDF2 verifier of the PIN
+    // users/{uid}/security/attempt  NOT readable  the latest guess (write-only)
+    // users/{uid}/pinSessions/{sid} readable  one per sign-in (sid = token auth_time)
+    //
+    // A guess is always recorded as a failure first (gate.failed + 1, with cooldowns
+    // computed here from request.time). Only then can the guess be compared to the
+    // verifier to unlock the session, so every guess costs an attempt and a wrong
+    // guess cannot be retried without waiting. Users with no gate document are
+    // not gated, so existing accounts keep working until they set a PIN.
+    // ------------------------------------------------------------------
+    function epoch() {
+      return timestamp.date(1970, 1, 1);
+    }
+
+    function sidOf() {
+      return string(request.auth.token.auth_time);
+    }
+
+    // A full email+password sign-in within the last 5 minutes.
+    function recentAuth() {
+      return request.auth.token.auth_time * 1000 > request.time.toMillis() - 300000;
+    }
+
+    function gateP(uid) {
+      return /databases/$(database)/documents/users/$(uid)/security/gate;
+    }
+
+    function pinP(uid) {
+      return /databases/$(database)/documents/users/$(uid)/security/pin;
+    }
+
+    function attemptP(uid) {
+      return /databases/$(database)/documents/users/$(uid)/security/attempt;
+    }
+
+    function sessionP(uid) {
+      return /databases/$(database)/documents/users/$(uid)/pinSessions/$(sidOf());
+    }
+
+    function cooldownSec(n) {
+      return n >= 7 ? 1800 : (n >= 5 ? 300 : (n >= 3 ? 30 : 0));
+    }
+
+    function windowOk(w) {
+      return w is int && w >= 300 && w <= 1800;
+    }
+
+    function sessionUnlocked(s) {
+      return s.revoked == false
+        && s.unlockedAt > s.lockedAt
+        && request.time < s.unlockedAt + duration.value(s.windowSec, 's');
+    }
+
+    function isUnlockedOwner(uid) {
+      return isOwner(uid)
+        && (!exists(gateP(uid))
+            || (exists(sessionP(uid)) && sessionUnlocked(get(sessionP(uid)).data)));
+    }
+
+    // The latest recorded guess equals the stored verifier, was made by this very
+    // sign-in session, and is fresh.
+    function guessMatches(uid) {
+      return get(attemptP(uid)).data.guess == get(pinP(uid)).data.pinHash
+        && get(attemptP(uid)).data.sid == sidOf()
+        && get(attemptP(uid)).data.at > request.time - duration.value(30, 's');
+    }
+
+    function saltIterOk(d) {
+      return d.salt is string && d.salt.size() == 24
+        && d.iter is int && d.iter >= 100000 && d.iter <= 1000000;
+    }
+
+    function gateAttempt(uid, old, nw) {
+      return nw.diff(old).affectedKeys().hasOnly(['failed', 'lastAttemptAt'])
+        && old.failed < 10
+        && nw.failed == old.failed + 1
+        && nw.lastAttemptAt == request.time
+        && request.time >= old.lastAttemptAt + duration.value(cooldownSec(old.failed), 's')
+        && existsAfter(attemptP(uid))
+        && getAfter(attemptP(uid)).data.at == request.time;
+    }
+
+    function gateSuccess(uid, old, nw) {
+      return nw.diff(old).affectedKeys().hasOnly(['failed'])
+        && nw.failed == 0
+        && old.failed > 0
+        && guessMatches(uid)
+        && getAfter(sessionP(uid)).data.unlockedAt == request.time;
+    }
+
+    function gateReset(uid, old, nw) {
+      return recentAuth()
+        && nw.diff(old).affectedKeys().hasOnly(['salt', 'iter', 'failed', 'lastAttemptAt', 'v'])
+        && nw.v == old.v + 1
+        && nw.failed == 0
+        && nw.lastAttemptAt == epoch()
+        && saltIterOk(nw);
+    }
+
+    function sessionLock(sid, old, nw) {
+      return sid == sidOf()
+        && nw.diff(old).affectedKeys().hasOnly(['lockedAt'])
+        && nw.lockedAt == request.time;
+    }
+
+    // Slides the unlock forward while the user is active. Also used by PIN setup,
+    // which unlocks the session in the same batch that creates the gate.
+    function sessionExtend(uid, sid, old, nw) {
+      return sid == sidOf()
+        && old.revoked == false
+        && nw.diff(old).affectedKeys().hasOnly(['unlockedAt', 'windowSec'])
+        && nw.unlockedAt == request.time
+        && windowOk(nw.windowSec)
+        && (sessionUnlocked(old) || (!exists(gateP(uid)) && existsAfter(gateP(uid))));
+    }
+
+    function sessionPinUnlock(uid, sid, old, nw) {
+      return sid == sidOf()
+        && old.revoked == false
+        && nw.diff(old).affectedKeys().hasOnly(['unlockedAt', 'windowSec'])
+        && nw.unlockedAt == request.time
+        && windowOk(nw.windowSec)
+        && guessMatches(uid);
+    }
+
+    function sessionResetUnlock(uid, sid, old, nw) {
+      return sid == sidOf()
+        && old.revoked == false
+        && recentAuth()
+        && nw.diff(old).affectedKeys().hasOnly(['unlockedAt', 'windowSec'])
+        && nw.unlockedAt == request.time
+        && windowOk(nw.windowSec)
+        && getAfter(gateP(uid)).data.v == get(gateP(uid)).data.v + 1;
+    }
+
+    // Removing another sign-in from the account needs the password again.
+    function sessionRevoke(sid, old, nw) {
+      return sid != sidOf()
+        && recentAuth()
+        && nw.diff(old).affectedKeys().hasOnly(['revoked'])
+        && nw.revoked == true;
+    }
+
+    function sessionCreateOk(uid, sid, d) {
+      return sid == sidOf()
+        && d.keys().hasOnly(['platform', 'name', 'createdAt', 'unlockedAt', 'lockedAt', 'windowSec', 'revoked'])
+        && d.keys().hasAll(['platform', 'name', 'createdAt', 'unlockedAt', 'lockedAt', 'windowSec', 'revoked'])
+        && textOk(d.platform, 24) && textOk(d.name, 60)
+        && d.createdAt == request.time
+        && d.lockedAt == epoch()
+        && (d.unlockedAt == epoch() || (d.unlockedAt == request.time && recentAuth()))
+        && windowOk(d.windowSec)
+        && d.revoked == false
+        // With a PIN, a new sign-in must be a fresh email+password sign-in.
+        && (!exists(gateP(uid)) || recentAuth());
     }
 
     function currencyOk(c) {
@@ -52,25 +215,25 @@ service cloud.firestore {
     }
 
     match /users/{uid}/accounts/{accountId} {
-      allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && validAccount(request.resource.data);
-      allow update: if isOwner(uid)
+      allow read: if isUnlockedOwner(uid);
+      allow create: if isUnlockedOwner(uid) && validAccount(request.resource.data);
+      allow update: if isUnlockedOwner(uid)
         && validAccount(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.currency == resource.data.currency;
-      allow delete: if isOwner(uid);
+      allow delete: if isUnlockedOwner(uid);
     }
 
     match /users/{uid}/transactions/{transactionId} {
-      allow read: if isOwner(uid);
-      allow create: if isOwner(uid)
+      allow read: if isUnlockedOwner(uid);
+      allow create: if isUnlockedOwner(uid)
         && validTransaction(request.resource.data)
         && referencesExist(uid, request.resource.data);
-      allow update: if isOwner(uid)
+      allow update: if isUnlockedOwner(uid)
         && validTransaction(request.resource.data)
         && referencesExist(uid, request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if isOwner(uid);
+      allow delete: if isUnlockedOwner(uid);
     }
 
     // One small document per user: profile photo thumbnail and default currency,
@@ -117,8 +280,8 @@ service cloud.firestore {
     }
 
     match /users/{uid}/budgets/{budgetId} {
-      allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && validBudget(budgetId, request.resource.data);
+      allow read, delete: if isUnlockedOwner(uid);
+      allow create, update: if isUnlockedOwner(uid) && validBudget(budgetId, request.resource.data);
     }
 
     // Savings goals. The saved amount is never stored: it is calculated from the linked
@@ -135,9 +298,9 @@ service cloud.firestore {
     }
 
     match /users/{uid}/goals/{goalId} {
-      allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && validGoal(request.resource.data);
-      allow update: if isOwner(uid)
+      allow read, delete: if isUnlockedOwner(uid);
+      allow create: if isUnlockedOwner(uid) && validGoal(request.resource.data);
+      allow update: if isUnlockedOwner(uid)
         && validGoal(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.currency == resource.data.currency;
@@ -145,8 +308,8 @@ service cloud.firestore {
 
     // Manual deposits and withdrawals. They can be added and deleted, not edited.
     match /users/{uid}/goalContributions/{entryId} {
-      allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid)
+      allow read, delete: if isUnlockedOwner(uid);
+      allow create: if isUnlockedOwner(uid)
         && request.resource.data.keys().hasAll(['goalId', 'type', 'amountMinor', 'date', 'createdAt'])
         && request.resource.data.keys().hasOnly(['goalId', 'type', 'amountMinor', 'date', 'createdAt'])
         && textOk(request.resource.data.goalId, 128)
@@ -173,12 +336,86 @@ service cloud.firestore {
     }
 
     match /users/{uid}/notifications/{notificationId} {
-      allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && validNotification(request.resource.data);
-      allow update: if isOwner(uid)
+      allow read, delete: if isUnlockedOwner(uid);
+      allow create: if isUnlockedOwner(uid) && validNotification(request.resource.data);
+      allow update: if isUnlockedOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'dismissed'])
         && request.resource.data.read is bool
         && request.resource.data.dismissed is bool;
+    }
+
+    // ----- PIN protection documents (see the comment block at the top) -----
+    match /users/{uid}/security/gate {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['salt', 'iter', 'failed', 'lastAttemptAt', 'v'])
+        && request.resource.data.keys().hasAll(['salt', 'iter', 'failed', 'lastAttemptAt', 'v'])
+        && saltIterOk(request.resource.data)
+        && request.resource.data.failed == 0
+        && request.resource.data.lastAttemptAt == epoch()
+        && request.resource.data.v == 1
+        && existsAfter(pinP(uid));
+      allow update: if isOwner(uid)
+        && (gateAttempt(uid, resource.data, request.resource.data)
+            || gateSuccess(uid, resource.data, request.resource.data)
+            || gateReset(uid, resource.data, request.resource.data));
+      allow delete: if false;
+    }
+
+    match /users/{uid}/security/pin {
+      allow read: if false;
+      allow create: if isOwner(uid)
+        && !exists(gateP(uid))
+        && existsAfter(gateP(uid))
+        && request.resource.data.keys().hasOnly(['pinHash'])
+        && request.resource.data.pinHash is string
+        && request.resource.data.pinHash.size() == 44;
+      allow update: if isOwner(uid)
+        && recentAuth()
+        && request.resource.data.keys().hasOnly(['pinHash'])
+        && request.resource.data.pinHash is string
+        && request.resource.data.pinHash.size() == 44
+        && getAfter(gateP(uid)).data.v == get(gateP(uid)).data.v + 1;
+      allow delete: if false;
+    }
+
+    // Write-only. Holds the latest PIN guess so the rules can compare it with the
+    // verifier; it can only be written together with a counted failed attempt.
+    match /users/{uid}/security/attempt {
+      allow read: if false;
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['guess', 'at', 'sid'])
+        && request.resource.data.keys().hasAll(['guess', 'at', 'sid'])
+        && request.resource.data.guess is string
+        && request.resource.data.guess.size() == 44
+        && request.resource.data.at == request.time
+        && request.resource.data.sid == sidOf()
+        && exists(gateP(uid))
+        && getAfter(gateP(uid)).data.failed == get(gateP(uid)).data.failed + 1;
+      allow delete: if false;
+    }
+
+    match /users/{uid}/pinSessions/{sessionId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && sessionCreateOk(uid, sessionId, request.resource.data);
+      allow update: if isOwner(uid)
+        && (sessionLock(sessionId, resource.data, request.resource.data)
+            || sessionExtend(uid, sessionId, resource.data, request.resource.data)
+            || sessionPinUnlock(uid, sessionId, resource.data, request.resource.data)
+            || sessionResetUnlock(uid, sessionId, resource.data, request.resource.data)
+            || sessionRevoke(sessionId, resource.data, request.resource.data));
+      allow delete: if false;
+    }
+
+    // Append-only activity log written by the app. Informational: an attacker holding
+    // a session could add entries, but nobody can edit or remove them.
+    match /users/{uid}/securityEvents/{eventId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['eventType', 'at'])
+        && request.resource.data.eventType in ['pin_created', 'pin_changed', 'session_added', 'session_revoked']
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
   }
 }
