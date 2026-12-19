@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/env.dart';
 import '../../../core/settings/settings_controller.dart';
+import '../../../core/sound/sound_service.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../budgets/budget_data.dart';
 import '../../finance/application/finance_providers.dart';
@@ -180,6 +181,7 @@ class PinGateController extends Notifier<PinGateState> with WidgetsBindingObserv
     try {
       await _backend.setupPin(pin, _windowSec);
       _onUnlocked();
+      ref.read(appSoundsProvider).coin();
       return null;
     } on PinException catch (e) {
       return e.failure;
@@ -191,6 +193,7 @@ class PinGateController extends Notifier<PinGateState> with WidgetsBindingObserv
       final result = await _backend.verifyPin(pin, _windowSec);
       if (result.ok) {
         _onUnlocked();
+        ref.read(appSoundsProvider).coin();
       } else if (result.failure == PinFailure.disabled) {
         state = const PinGateState(PinGate.locked, pinDisabled: true);
       }
@@ -214,6 +217,7 @@ class PinGateController extends Notifier<PinGateState> with WidgetsBindingObserv
   Future<PinFailure?> resetPin(String pin) async {
     try {
       await _backend.resetPin(pin, _windowSec);
+      ref.read(appSoundsProvider).coin();
       return null;
     } on PinException catch (e) {
       return e.failure;

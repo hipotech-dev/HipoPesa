@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/settings_controller.dart';
+import '../../core/sound/sound_service.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -40,7 +41,10 @@ class BalanceVisibilityControl extends ConsumerWidget {
         button: true,
         label: label,
         child: InkResponse(
-          onTap: () => ref.read(balanceHiddenProvider.notifier).set(!hidden),
+          onTap: () {
+            ref.read(appSoundsProvider).balanceToggled(hidden: !hidden);
+            ref.read(balanceHiddenProvider.notifier).set(!hidden);
+          },
           radius: Sizes.touch / 2,
           child: SizedBox(
             width: Sizes.touch,
