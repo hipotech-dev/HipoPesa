@@ -11,7 +11,7 @@ import '../../shared/widgets/ui.dart';
 import '../auth/application/auth_controller.dart';
 import '../finance/application/finance_providers.dart';
 import '../profile/profile_photo.dart';
-import 'widgets/accounts_overview.dart';
+import 'widgets/account_card_stack.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/dashboard_skeleton.dart';
@@ -107,7 +107,7 @@ class _Dashboard extends StatelessWidget {
     final recent = RecentTransactionsSection(data: data);
     final net = NetCashFlowCard(transactions: data.transactions, currency: currency);
     final trend = TrendCard.fromData(data, currency);
-    final hasManyAccounts = data.accounts.length > 1;
+    final accounts = AccountCardStack(data: data);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -119,7 +119,7 @@ class _Dashboard extends StatelessWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: _stagger([balance, summary, recent]),
+                child: _stagger([balance, accounts, summary, recent]),
               ),
               const SizedBox(width: Space.xl),
               Expanded(
@@ -128,7 +128,6 @@ class _Dashboard extends StatelessWidget {
                   actions,
                   budget,
                   net,
-                  if (hasManyAccounts) AccountsOverview(data: data, maxColumns: 2),
                   ?trend,
                 ], offset: 1),
               ),
@@ -141,12 +140,12 @@ class _Dashboard extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: _singleColumnMaxWidth),
             child: _stagger([
               balance,
+              accounts,
               summary,
               actions,
               budget,
               recent,
               net,
-              if (hasManyAccounts) AccountsOverview(data: data),
               ?trend,
             ]),
           ),
