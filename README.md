@@ -100,3 +100,24 @@ Firestore: `users/{uid}/budgets`, `users/{uid}/goals`, `users/{uid}/goalContribu
 `firestore.rules`** (budget ids and fields changed; goals are new). Rules are not yet tested in the emulator (Milestone 7).
 Run `./setup.sh` again to regenerate localisation. Not covered: goal contribution editing, a dashboard goals card,
 budget alerts (Milestone 5).
+
+## Milestone 5 - Quiet alerts
+A bell (dashboard header on phones, top bar on desktop) opens the notification list. A small dot, no number, no
+sound and no pop-up, shows when something is unread. Policy as above: text only and quiet.
+
+**Alerts created** (rules in `lib/features/notifications/alert_rules.dart`, pure and unit-tested):
+- Budget warning: spending reaches the warning level (70, 80 or 90 percent, default 80) of the limit.
+- Over budget: spending is strictly above the limit.
+- Only the current window is judged (today, this week, this month, or a custom budget while it runs). Each new
+  period can alert again; the same period never alerts twice.
+- Savings goal reached (once per goal), target date within 7 days, and target date passed.
+- Goals whose linked account is missing are skipped.
+
+**How it works.** Alerts are saved in `users/{uid}/notifications` by the app while it is open, with an id worked
+out from what the alert is about, so two devices cannot create duplicates. Only the type and the figures are
+stored; the words are built when shown, so alerts follow the app language. Dismissing hides an alert but keeps it,
+so it is not created again. Settings has switches for budget and goal alerts and the warning level (kept on the device).
+
+**Not in this milestone:** Cloud Functions that create alerts while the app is closed, and opt-in external push.
+Alerts appear the next time the app is opened. A goal that is reached, reduced and reached again does not alert twice.
+**Republish `firestore.rules`** (new `notifications` collection).

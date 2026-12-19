@@ -10,6 +10,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/data/auth_repository.dart';
+import '../../features/notifications/alert_settings.dart';
+import '../../features/notifications/notification_bell.dart';
 import '../../features/profile/profile_photo.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'brand_logo.dart';
@@ -97,6 +99,8 @@ class AppShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final active = '/${Uri.parse(location).pathSegments.firstOrNull ?? 'home'}';
+    // Saves new budget and goal alerts while the app is open.
+    ref.watch(alertSyncProvider);
 
     if (width >= Breakpoints.desktop) {
       final expanded = ref.watch(sidebarProvider) ?? width >= Breakpoints.wide;
@@ -385,6 +389,7 @@ class _TopBar extends ConsumerWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
+          const NotificationBell(),
           const LanguageToggle(),
           PopupMenuButton<ThemeMode>(
             tooltip: l10n.appearance,

@@ -1,0 +1,184 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function currencyOk(c) {
+      return c in ['TZS', 'USD', 'EUR', 'GBP', 'KES', 'UGX', 'RWF', 'ZAR'];
+    }
+
+    function textOk(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    function accountExists(uid, id) {
+      return exists(/databases/$(database)/documents/users/$(uid)/accounts/$(id));
+    }
+
+    function validAccount(d) {
+      return d.keys().hasAll(['name', 'type', 'currency', 'openingBalanceMinor', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['name', 'type', 'currency', 'openingBalanceMinor', 'description', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+        && d.type in ['cash', 'bank', 'mobileMoney', 'savings', 'other']
+        && currencyOk(d.currency)
+        && d.openingBalanceMinor is int && d.openingBalanceMinor >= 0 && d.openingBalanceMinor <= 999999999999999
+        && (!('description' in d) || textOk(d.description, 300))
+        && d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+
+    function validTransaction(d) {
+      return d.keys().hasAll(['type', 'title', 'amountMinor', 'currency', 'accountId', 'paymentMethod', 'occurredAt', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['type', 'title', 'amountMinor', 'currency', 'accountId', 'toAccountId', 'categoryId', 'description', 'paymentMethod', 'occurredAt', 'createdAt', 'updatedAt'])
+        && d.type in ['income', 'expense', 'transfer']
+        && textOk(d.title, 120)
+        && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 999999999999999
+        && currencyOk(d.currency)
+        && d.accountId is string && d.accountId.size() > 0 && d.accountId.size() <= 128
+        && d.paymentMethod in ['cash', 'bank', 'mobileMoney', 'card', 'other']
+        && d.occurredAt is timestamp && d.createdAt is timestamp && d.updatedAt is timestamp
+        && (!('description' in d) || textOk(d.description, 500))
+        && (!('categoryId' in d) || textOk(d.categoryId, 64))
+        && (d.type == 'transfer'
+              ? ('toAccountId' in d && d.toAccountId is string && d.toAccountId != d.accountId)
+              : !('toAccountId' in d));
+    }
+
+    function referencesExist(uid, d) {
+      return accountExists(uid, d.accountId)
+        && (d.type != 'transfer' || accountExists(uid, d.toAccountId));
+    }
+
+    match /users/{uid}/accounts/{accountId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && validAccount(request.resource.data);
+      allow update: if isOwner(uid)
+        && validAccount(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.currency == resource.data.currency;
+      allow delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/transactions/{transactionId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && validTransaction(request.resource.data)
+        && referencesExist(uid, request.resource.data);
+      allow update: if isOwner(uid)
+        && validTransaction(request.resource.data)
+        && referencesExist(uid, request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(uid);
+    }
+
+    // One small document per user: profile photo thumbnail and default currency,
+    // so every device signed in to the account shows the same values.
+    match /users/{uid}/profile/{docId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && docId == 'main'
+        && request.resource.data.keys().hasOnly(['photo', 'photoUpdatedAt', 'currency', 'updatedAt'])
+        && (!('photo' in request.resource.data) || textOk(request.resource.data.photo, 600000))
+        && (!('currency' in request.resource.data) || currencyOk(request.resource.data.currency));
+    }
+
+    // Budgets. The document id is derived from the fields, so there is exactly one budget per
+    // currency + category + period:
+    //   monthly  -> <currency>_<category>              (the original id, so older budgets still work)
+    //   daily / weekly -> <currency>_<category>_<period>
+    //   custom   -> <currency>_<category>_custom_<startDate>_<endDate>
+    function dateText(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function budgetPeriod(d) {
+      return 'period' in d ? d.period : 'monthly';
+    }
+
+    function budgetIdOk(id, d) {
+      return budgetPeriod(d) == 'monthly'
+        ? (id == d.currency + '_' + d.category && !('startDate' in d) && !('endDate' in d))
+        : budgetPeriod(d) == 'custom'
+          ? ('startDate' in d && 'endDate' in d && dateText(d.startDate) && dateText(d.endDate)
+              && id == d.currency + '_' + d.category + '_custom_' + d.startDate + '_' + d.endDate)
+          : (id == d.currency + '_' + d.category + '_' + d.period && !('startDate' in d) && !('endDate' in d));
+    }
+
+    function validBudget(id, d) {
+      return d.keys().hasAll(['currency', 'category', 'amountMinor'])
+        && d.keys().hasOnly(['currency', 'category', 'amountMinor', 'period', 'startDate', 'endDate'])
+        && currencyOk(d.currency)
+        && textOk(d.category, 64) && d.category.size() >= 1
+        && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 999999999999999
+        && (!('period' in d) || d.period in ['daily', 'weekly', 'monthly', 'custom'])
+        && budgetIdOk(id, d);
+    }
+
+    match /users/{uid}/budgets/{budgetId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validBudget(budgetId, request.resource.data);
+    }
+
+    // Savings goals. The saved amount is never stored: it is calculated from the linked
+    // account's balance, or from the goal's manual deposits and withdrawals below.
+    function validGoal(d) {
+      return d.keys().hasAll(['name', 'currency', 'targetMinor', 'createdAt'])
+        && d.keys().hasOnly(['name', 'currency', 'targetMinor', 'targetDate', 'accountId', 'createdAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+        && currencyOk(d.currency)
+        && d.targetMinor is int && d.targetMinor > 0 && d.targetMinor <= 999999999999999
+        && (!('targetDate' in d) || dateText(d.targetDate))
+        && (!('accountId' in d) || (textOk(d.accountId, 128) && d.accountId.size() > 0))
+        && d.createdAt is timestamp;
+    }
+
+    match /users/{uid}/goals/{goalId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validGoal(request.resource.data);
+      allow update: if isOwner(uid)
+        && validGoal(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.currency == resource.data.currency;
+    }
+
+    // Manual deposits and withdrawals. They can be added and deleted, not edited.
+    match /users/{uid}/goalContributions/{entryId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['goalId', 'type', 'amountMinor', 'date', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['goalId', 'type', 'amountMinor', 'date', 'createdAt'])
+        && textOk(request.resource.data.goalId, 128)
+        && exists(/databases/$(database)/documents/users/$(uid)/goals/$(request.resource.data.goalId))
+        && request.resource.data.type in ['deposit', 'withdrawal']
+        && request.resource.data.amountMinor is int
+        && request.resource.data.amountMinor > 0
+        && request.resource.data.amountMinor <= 999999999999999
+        && request.resource.data.date is timestamp
+        && request.resource.data.createdAt is timestamp;
+      allow update: if false;
+    }
+
+    // Quiet in-app alerts about budgets and savings goals. The document id is worked
+    // out from what the alert is about, so each situation is saved once. Only the read
+    // and dismissed flags can change afterwards.
+    function validNotification(d) {
+      return d.keys().hasAll(['type', 'data', 'read', 'dismissed', 'createdAt'])
+        && d.keys().hasOnly(['type', 'data', 'read', 'dismissed', 'createdAt'])
+        && d.type in ['budgetWarning', 'budgetExceeded', 'goalReached', 'goalDueSoon', 'goalOverdue']
+        && d.data is map && d.data.size() <= 12
+        && d.read == false && d.dismissed == false
+        && d.createdAt is timestamp;
+    }
+
+    match /users/{uid}/notifications/{notificationId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validNotification(request.resource.data);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'dismissed'])
+        && request.resource.data.read is bool
+        && request.resource.data.dismissed is bool;
+    }
+  }
+}

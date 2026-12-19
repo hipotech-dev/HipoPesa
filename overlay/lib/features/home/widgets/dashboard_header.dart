@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../notifications/notification_bell.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 /// Time-based greeting, the user's name, an avatar and a search field that
@@ -60,6 +61,8 @@ class DashboardHeader extends StatelessWidget {
       children: [
         if (showAvatar) ...[_Avatar(name: first, photo: photo), const SizedBox(width: Space.md)],
         Expanded(child: title),
+        // On desktop the top bar already carries the bell.
+        if (showAvatar) const NotificationBell(),
         if (inline) ...[const SizedBox(width: Space.lg), const SizedBox(width: 360, child: DashboardSearchField())],
       ],
     );

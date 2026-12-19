@@ -159,5 +159,26 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
       allow update: if false;
     }
+
+    // Quiet in-app alerts about budgets and savings goals. The document id is worked
+    // out from what the alert is about, so each situation is saved once. Only the read
+    // and dismissed flags can change afterwards.
+    function validNotification(d) {
+      return d.keys().hasAll(['type', 'data', 'read', 'dismissed', 'createdAt'])
+        && d.keys().hasOnly(['type', 'data', 'read', 'dismissed', 'createdAt'])
+        && d.type in ['budgetWarning', 'budgetExceeded', 'goalReached', 'goalDueSoon', 'goalOverdue']
+        && d.data is map && d.data.size() <= 12
+        && d.read == false && d.dismissed == false
+        && d.createdAt is timestamp;
+    }
+
+    match /users/{uid}/notifications/{notificationId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validNotification(request.resource.data);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'dismissed'])
+        && request.resource.data.read is bool
+        && request.resource.data.dismissed is bool;
+    }
   }
 }

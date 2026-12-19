@@ -16,6 +16,7 @@ import '../../features/finance/presentation/account_form_page.dart';
 import '../../features/finance/presentation/accounts_page.dart';
 import '../../features/finance/presentation/transaction_form_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/notifications/notifications_page.dart';
 import '../../features/profile/profile_page.dart';
 import '../../features/reports/presentation/statement_page.dart';
 import '../../features/reports/reports_page.dart';
@@ -38,6 +39,7 @@ abstract final class AppRoutes {
   static const statement = '/reports/statement';
   static const profile = '/profile';
   static const settings = '/settings';
+  static const notifications = '/notifications';
 
   static const accounts = '/accounts';
   static const newAccount = '/accounts/new';
@@ -96,6 +98,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _page(
           state,
           AppShell(location: state.matchedLocation, bottomBar: false, child: const SettingsPage()),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: const NotificationsPage()),
         ),
       ),
       GoRoute(
