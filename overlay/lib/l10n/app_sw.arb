@@ -541,5 +541,30 @@
   "alertsBudgets": "Arifa za bajeti",
   "alertsGoals": "Arifa za malengo ya akiba",
   "alertsWarnAt": "Nionye bajeti inapofikia",
-  "photoNotSynced": "Imehifadhiwa kwenye kifaa hiki, lakini bado haijahifadhiwa kwenye akaunti yako, kwa hiyo vifaa vyako vingine havitaiona. Angalia mtandao wako na ujaribu tena."
+  "photoNotSynced": "Imehifadhiwa kwenye kifaa hiki, lakini bado haijahifadhiwa kwenye akaunti yako, kwa hiyo vifaa vyako vingine havitaiona. Angalia mtandao wako na ujaribu tena.",
+  "accountCardDetails": "Maelezo",
+  "accountCardSelected": "Imechaguliwa",
+  "accountCardShow": "Leta akaunti hii mbele",
+  "accountCardOpen": "Fungua maelezo ya akaunti",
+  "accountCardCounter": "Akaunti {current} kati ya {total}",
+  "@accountCardCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCardPrevious": "Akaunti iliyotangulia",
+  "accountCardNext": "Akaunti inayofuata",
+  "accountSince": "Tangu {date}",
+  "@accountSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

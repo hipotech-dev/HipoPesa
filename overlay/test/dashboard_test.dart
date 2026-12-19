@@ -69,7 +69,7 @@ void main() {
   testApp('hiding the balance masks it and remembers the choice', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [_account('a1')]);
     await pumpApp(tester, finance: repo);
-    expect(find.text('TSh 100,000'), findsOneWidget);
+    expect(find.text('TSh 100,000'), findsNWidgets(2)); // total + the account card
 
     await tapAndSettle(tester, find.byTooltip('Hide balance'));
     expect(find.text('TSh 100,000'), findsNothing);
@@ -77,7 +77,7 @@ void main() {
     expect((await SharedPreferences.getInstance()).getBool('settings.balanceHidden'), isTrue);
 
     await tapAndSettle(tester, find.byTooltip('Show balance'));
-    expect(find.text('TSh 100,000'), findsOneWidget);
+    expect(find.text('TSh 100,000'), findsNWidgets(2));
   });
 
   testApp('the dashboard search opens Transactions with the query', (tester) async {

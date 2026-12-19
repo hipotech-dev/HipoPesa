@@ -548,5 +548,30 @@
   "alertsBudgets": "Budget alerts",
   "alertsGoals": "Savings goal alerts",
   "alertsWarnAt": "Warn me when a budget reaches",
-  "photoNotSynced": "Saved on this device, but not to your account yet, so your other devices will not show it. Check your connection and try again."
+  "photoNotSynced": "Saved on this device, but not to your account yet, so your other devices will not show it. Check your connection and try again.",
+  "accountCardDetails": "Details",
+  "accountCardSelected": "Selected",
+  "accountCardShow": "Bring this account to the front",
+  "accountCardOpen": "Open account details",
+  "accountCardCounter": "Account {current} of {total}",
+  "@accountCardCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCardPrevious": "Previous account",
+  "accountCardNext": "Next account",
+  "accountSince": "Since {date}",
+  "@accountSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
