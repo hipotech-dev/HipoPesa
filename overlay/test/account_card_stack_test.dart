@@ -18,12 +18,30 @@ Account _acc(String id, int opening, {String currency = 'TZS', AccountType type 
 
 Finder _card(String id) => find.byKey(ValueKey('account-card-$id'));
 
+/// The foreground card is the lowest one in the stack.
+Rect _frontRect(WidgetTester tester, List<String> ids) {
+  Rect? best;
+  for (final id in ids) {
+    final r = tester.getRect(_card(id));
+    if (best == null || r.top > best.top) best = r;
+  }
+  return best!;
+}
+
+/// A tap on the body of the front card (clear of the Details button).
+Future<void> _tapFront(WidgetTester tester, List<String> ids) async {
+  final r = _frontRect(tester, ids);
+  await tester.tapAt(Offset(r.left + 60, r.center.dy));
+  await tester.pumpAndSettle();
+}
+
+
 void main() {
   testApp('one account shows one card and no pager', (tester) async {
     await pumpApp(tester, finance: InMemoryFinanceRepository(accounts: [_acc('a1', 100000)]));
     expect(find.byType(AccountCardStack), findsOneWidget);
     expect(_card('a1'), findsOneWidget);
-    expect(find.byTooltip('Next account'), findsNothing);
+    expect(find.text('Details'), findsOneWidget);
   });
 
   testApp('cards are real accounts and the front one shows its own balance', (tester) async {
@@ -51,11 +69,13 @@ void main() {
     expect(find.text('TSh 100,000'), findsNothing);
     expect(find.text('TSh 420,000'), findsOneWidget); // total unchanged
 
-    await tapAndSettle(tester, find.byTooltip('Next account'));
+    await _tapFront(tester, ['a1', 'a2', 'a3']);
     expect(find.text('TSh 70,000'), findsOneWidget);
     expect(find.text('TSh 420,000'), findsOneWidget);
 
-    await tapAndSettle(tester, find.byTooltip('Previous account'));
+    final front = _frontRect(tester, ['a1', 'a2', 'a3']);
+    await tester.flingFrom(front.center, const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
     expect(find.text('TSh 250,000'), findsOneWidget);
     expect(find.text('TSh 420,000'), findsOneWidget);
 
@@ -70,7 +90,7 @@ void main() {
     );
     await pumpApp(tester, finance: repo);
     for (var i = 1; i <= 4; i++) {
-      await tapAndSettle(tester, find.byTooltip('Next account'));
+      await _tapFront(tester, [for (var k = 1; k <= 5; k++) 'a$k']);
     }
     expect(find.text('TSh 50,000'), findsOneWidget); // fifth account in front
     expect(find.text('TSh 150,000'), findsOneWidget); // total
@@ -99,12 +119,13 @@ void main() {
     expect(find.text('TSh 100,000'), findsOneWidget); // total of the default currency only
   });
 
-  testApp('tapping the front card opens the account, tapping a card behind does not', (tester) async {
+  testApp('tapping the front card shows the next card; Details opens the account', (tester) async {
     final repo = InMemoryFinanceRepository(accounts: [_acc('a1', 100000), _acc('a2', 250000)]);
     await pumpApp(tester, finance: repo);
 
-    await tapAndSettle(tester, find.text('Acc a2'));
+    await _tapFront(tester, ['a1', 'a2']);
     expect(find.byType(AccountCardStack), findsOneWidget); // still on the dashboard
+    expect(find.text('TSh 250,000'), findsOneWidget); // a2 now in front
 
     await tapAndSettle(tester, find.text('Details'));
     expect(find.byType(AccountCardStack), findsNothing); // account page opened
@@ -122,7 +143,7 @@ void main() {
     expect(front.width, lessThanOrEqualTo(AccountCardStack.maxWideCardWidth));
     expect(stack.right, lessThan(1440 * 0.7)); // left column, not full width
 
-    await tapAndSettle(tester, find.byTooltip('Next account'));
+    await _tapFront(tester, ['a1', 'a2', 'a3', 'a4']);
     expect(find.text('TSh 20,000'), findsOneWidget);
     expect(find.text('TSh 100,000'), findsOneWidget); // total unchanged
     expect(tester.takeException(), isNull);

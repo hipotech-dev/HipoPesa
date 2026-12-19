@@ -136,6 +136,8 @@ class AccountCardStack extends ConsumerWidget {
                                 lang: lang,
                                 l10n: l10n,
                                 onSelect: () => select(i),
+                                onNext: () => step(1),
+                                count: count,
                               ),
                           ],
                         ),
@@ -146,8 +148,7 @@ class AccountCardStack extends ConsumerWidget {
                       _Pager(
                         count: count,
                         selected: selected,
-                        onPrevious: () => step(-1),
-                        onNext: () => step(1),
+                        onSelect: select,
                         duration: duration,
                       ),
                     ],
@@ -180,8 +181,11 @@ class AccountCardStack extends ConsumerWidget {
     required String lang,
     required AppLocalizations l10n,
     required VoidCallback onSelect,
+    required VoidCallback onNext,
+    required int count,
   }) {
     final visible = depth <= layers;
+    void openDetails() => context.push(AppRoutes.account(account.id));
     final slot = math.min(depth, layers);
     final front = depth == 0;
     final inset = slot * layerInset;
@@ -213,7 +217,11 @@ class AccountCardStack extends ConsumerWidget {
             balanceText: front ? formatMinor(data.balances[account.id] ?? 0, account.currency, locale: lang) : null,
             l10n: l10n,
             lang: lang,
-            onTap: front ? () => context.push(AppRoutes.account(account.id)) : onSelect,
+            // Front card: a tap shows the next account (or opens it when it is the
+            // only one). Cards behind come forward. "Details" always opens the account.
+            onTap: front ? (count > 1 ? onNext : openDetails) : onSelect,
+            onOpenDetails: openDetails,
+            canAdvance: count > 1,
           ),
         ),
       ),
@@ -237,6 +245,8 @@ class _AccountCardFace extends StatelessWidget {
     required this.l10n,
     required this.lang,
     required this.onTap,
+    required this.onOpenDetails,
+    required this.canAdvance,
   });
 
   final Account account;
@@ -252,6 +262,8 @@ class _AccountCardFace extends StatelessWidget {
   final AppLocalizations l10n;
   final String lang;
   final VoidCallback onTap;
+  final VoidCallback onOpenDetails;
+  final bool canAdvance;
 
   static const double _radius = 22;
 
@@ -329,7 +341,8 @@ class _AccountCardFace extends StatelessWidget {
             ),
             // Ripple and keyboard focus live above the artwork, below the text.
             Positioned.fill(
-              child: Material(
+              child: ExcludeSemantics(
+                child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
                   onTap: visible ? onTap : null,
@@ -338,8 +351,10 @@ class _AccountCardFace extends StatelessWidget {
                   highlightColor: Colors.white.withValues(alpha: 0.05),
                 ),
               ),
+              ),
             ),
-            IgnorePointer(
+            ExcludeSemantics(
+              child: IgnorePointer(
               child: MediaQuery.withClampedTextScaling(
                 minScaleFactor: 1,
                 maxScaleFactor: 1.3,
@@ -369,11 +384,13 @@ class _AccountCardFace extends StatelessWidget {
                               style: _soft(12),
                             ),
                           ),
-                          AnimatedSwitcher(
-                            duration: duration,
-                            child: front
-                                ? _DetailsPill(key: const ValueKey('details'), label: l10n.accountCardDetails)
-                                : const SizedBox.shrink(key: ValueKey('no-details')),
+                          // Reserves the pill's space; the tappable pill is the overlay below.
+                          Visibility(
+                            visible: false,
+                            maintainSize: true,
+                            maintainAnimation: true,
+                            maintainState: true,
+                            child: _DetailsPill(label: l10n.accountCardDetails),
                           ),
                         ],
                       ),
@@ -382,6 +399,34 @@ class _AccountCardFace extends StatelessWidget {
                 ),
               ),
             ),
+            ),
+            // The "Details" button: its own tap target, above the card's tap area.
+            if (front)
+              Positioned(
+                right: wide ? 26 : 18,
+                bottom: wide ? 18 : 14,
+                child: MediaQuery.withClampedTextScaling(
+                  minScaleFactor: 1,
+                  maxScaleFactor: 1.3,
+                  child: Semantics(
+                    button: true,
+                    label: l10n.accountCardOpen,
+                    excludeSemantics: true,
+                    onTap: onOpenDetails,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          onTap: onOpenDetails,
+                          borderRadius: BorderRadius.circular(Radii.pill),
+                          child: _DetailsPill(key: const ValueKey('details'), label: l10n.accountCardDetails),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             // Cards behind recede under a soft navy veil.
             IgnorePointer(
               child: AnimatedOpacity(
@@ -414,9 +459,8 @@ class _AccountCardFace extends StatelessWidget {
         selected: front,
         label: labelParts.join(', '),
         value: semanticsValue,
-        hint: front ? l10n.accountCardOpen : l10n.accountCardShow,
+        hint: front ? (canAdvance ? l10n.accountCardNext : l10n.accountCardOpen) : l10n.accountCardShow,
         onTap: visible ? onTap : null,
-        excludeSemantics: true,
         child: MouseRegion(
           cursor: visible ? SystemMouseCursors.click : MouseCursor.defer,
           child: face,
@@ -589,20 +633,18 @@ class _Rings extends StatelessWidget {
   }
 }
 
-/// Previous / next buttons and a dot indicator. Keyboard and screen-reader
-/// users reach every account from here, however many there are.
+/// Dot indicator: shows which account is in front and jumps to any account.
+/// (Tapping the front card steps forward; swiping or the keyboard steps back.)
 class _Pager extends StatelessWidget {
   const _Pager({
     required this.count,
     required this.selected,
-    required this.onPrevious,
-    required this.onNext,
+    required this.onSelect,
     required this.duration,
   });
   final int count;
   final int selected;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
+  final void Function(int index) onSelect;
   final Duration duration;
 
   static const int _maxDots = 7;
@@ -621,43 +663,38 @@ class _Pager extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < count; i++)
-                AnimatedContainer(
-                  duration: duration,
-                  curve: Motion.curve,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == selected ? 18 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: i == selected ? active : idle,
-                    borderRadius: BorderRadius.circular(Radii.pill),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelect(i),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+                      child: AnimatedContainer(
+                        duration: duration,
+                        curve: Motion.curve,
+                        width: i == selected ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: i == selected ? active : idle,
+                          borderRadius: BorderRadius.circular(Radii.pill),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
             ],
           )
-        : Text(
-            '${selected + 1} / $count',
-            style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+        : Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              '${selected + 1} / $count',
+              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            ),
           );
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          tooltip: l10n.accountCardPrevious,
-          onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left),
-          constraints: const BoxConstraints.tightFor(width: Sizes.touch, height: Sizes.touch - 8),
-          padding: EdgeInsets.zero,
-        ),
-        Semantics(label: counter, liveRegion: true, child: ExcludeSemantics(child: indicator)),
-        IconButton(
-          tooltip: l10n.accountCardNext,
-          onPressed: onNext,
-          icon: const Icon(Icons.chevron_right),
-          constraints: const BoxConstraints.tightFor(width: Sizes.touch, height: Sizes.touch - 8),
-          padding: EdgeInsets.zero,
-        ),
-      ],
+    return Center(
+      child: Semantics(label: counter, liveRegion: true, child: ExcludeSemantics(child: indicator)),
     );
   }
 }
