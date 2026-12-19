@@ -5,7 +5,7 @@ flutter --version
 flutter create --org com.hipopesa --project-name hipopesa --platforms web hipopesa
 cp -R overlay/. hipopesa/
 cd hipopesa
-flutter pub add flutter_riverpod go_router shared_preferences intl firebase_core firebase_auth cloud_firestore
+flutter pub add flutter_riverpod go_router shared_preferences intl firebase_core firebase_auth cloud_firestore cryptography
 flutter pub add flutter_localizations --sdk=flutter
 flutter pub add material_ui
 flutter pub add pdf printing web image_picker

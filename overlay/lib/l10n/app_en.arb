@@ -573,5 +573,98 @@
         "type": "String"
       }
     }
+  },
+  "pinSetupTitle": "Create your PIN",
+  "pinSetupIntro": "Choose a four-digit PIN for fast, secure access to HipoPesa. On a new device you will still sign in with your email and password.",
+  "pinConfirmTitle": "Confirm your PIN",
+  "pinConfirmIntro": "Enter the same four digits again.",
+  "pinEnterTitle": "Enter your four-digit PIN",
+  "pinGreeting": "Hello, {name}",
+  "@pinGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGreetingNoName": "Welcome back",
+  "pinForgot": "Forgot PIN?",
+  "pinIncorrect": "That PIN isn't right. Try again.",
+  "pinMismatch": "The PINs didn't match. Start again.",
+  "pinTooSimple": "Choose a PIN that isn't a repeated or sequential number.",
+  "pinCooldown": "Too many attempts. Try again in {time}.",
+  "@pinCooldown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pinDisabledMessage": "Your PIN is locked after too many attempts. Reset it with a code sent to your email.",
+  "pinSkipForNow": "Skip for now",
+  "pinSetupFailed": "We couldn't save your PIN. Check your connection and try again.",
+  "pinServiceUnavailable": "We can't reach the security service. Check your connection and try again.",
+  "pinRetry": "Try again",
+  "pinCancel": "Cancel",
+  "pinReauthTitle": "Sign in again",
+  "pinReauthBody": "To protect your money, confirm this device by signing in again with your email and password.",
+  "pinDigitsEntered": "{count} of {total} digits entered",
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pinKeyDelete": "Delete",
+  "pinChecking": "Checking…",
+  "recoverTitle": "Reset your PIN",
+  "recoverIntro": "Enter your account password to confirm it is you, then choose a new PIN.",
+  "recoverNewPinTitle": "Create a new PIN",
+  "recoverConfirmTitle": "Confirm your new PIN",
+  "recoverDoneTitle": "PIN updated",
+  "recoverDoneBody": "Your PIN has been updated successfully. We've emailed you a security notice.",
+  "recoverContinue": "Continue to HipoPesa",
+  "recoverBack": "Back to PIN",
+  "securityTitle": "Security",
+  "securityAutoLock": "Lock the app after",
+  "securityAutoLockNow": "Immediately when I leave",
+  "securityAfterMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@securityAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "securityLockNow": "Lock now",
+  "securityChangePin": "Change PIN",
+  "securityChangePinHint": "You'll confirm your password first.",
+  "securityDevices": "Your devices",
+  "securityThisDevice": "This device",
+  "securityRevoke": "Remove",
+  "securityDevicesEmpty": "No devices yet.",
+  "securityRevokeTitle": "Remove this device?",
+  "securityRevokeBody": "It will lose access to your financial data and must sign in again with email and password.",
+  "securityNotEnabled": "PIN protection is not switched on for this build.",
+  "securityRecentActivity": "Recent security activity",
+  "securityEventPinCreated": "PIN created",
+  "securityEventPinChanged": "PIN changed",
+  "securityEventDeviceAdded": "Device added",
+  "securityEventDeviceRevoked": "Device removed",
+  "recoverPasswordLabel": "Password",
+  "recoverConfirm": "Confirm",
+  "recoverWrongPassword": "That password isn't right.",
+  "recoverSessionExpired": "That took too long. Enter your password again.",
+  "securitySignedInAgo": "Signed in {time} ago",
+  "@securitySignedInAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

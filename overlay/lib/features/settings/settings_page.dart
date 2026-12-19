@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/router/app_router.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -99,6 +101,17 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ],
                 )),
+                const SizedBox(height: Space.lg),
+                SurfaceCard(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.sm),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const IconBadge(icon: Icons.shield_outlined, size: 36),
+                    title: Text(l10n.securityTitle, style: titleStyle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.security),
+                  ),
+                ),
               ],
             ),
           ),

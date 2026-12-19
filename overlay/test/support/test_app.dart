@@ -17,6 +17,7 @@ Future<FakeAuthRepository> pumpApp(
   FakeAuthRepository? auth,
   InMemoryFinanceRepository? finance,
   Size size = const Size(800, 1400),
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -33,6 +34,7 @@ Future<FakeAuthRepository> pumpApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(repo),
         financeRepositoryProvider.overrideWithValue(finance ?? InMemoryFinanceRepository()),
+        ...overrides,
       ],
       child: const HipoPesaApp(),
     ),
