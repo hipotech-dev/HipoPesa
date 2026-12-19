@@ -22,6 +22,10 @@ class ProfilePhotoController extends Notifier<Uint8List?> {
 
   String? _uid;
 
+  /// Whether the last upload or removal reached the user's account. False means
+  /// the photo is only on this device so far (offline, or the rules do not allow it).
+  bool lastSyncOk = true;
+
   String? get _key => _uid == null ? null : 'profile.photo.$_uid';
 
   @override
@@ -68,13 +72,16 @@ class ProfilePhotoController extends Notifier<Uint8List?> {
     }
   }
 
-  static Future<void> _safeSave(ProfileCloudRepository repo, String uid,
+  /// True when the cloud accepted the change.
+  static Future<bool> _safeSave(ProfileCloudRepository repo, String uid,
       {String? photoBase64, bool removePhoto = false}) async {
     try {
       await repo.save(uid, photoBase64: photoBase64, removePhoto: removePhoto);
+      return true;
     } catch (_) {
       // Offline or rules not published yet: the local copy still works, and the
       // upload is retried the next time the profile loads.
+      return false;
     }
   }
 
@@ -90,7 +97,7 @@ class ProfilePhotoController extends Notifier<Uint8List?> {
     final encoded = base64Encode(thumbnail);
     await ref.read(sharedPreferencesProvider).setString(key, encoded);
     state = thumbnail;
-    await _safeSave(ref.read(profileCloudRepositoryProvider), uid, photoBase64: encoded);
+    lastSyncOk = await _safeSave(ref.read(profileCloudRepositoryProvider), uid, photoBase64: encoded);
     return true;
   }
 
@@ -100,7 +107,7 @@ class ProfilePhotoController extends Notifier<Uint8List?> {
     if (uid == null || key == null) return;
     await ref.read(sharedPreferencesProvider).remove(key);
     state = null;
-    await _safeSave(ref.read(profileCloudRepositoryProvider), uid, removePhoto: true);
+    lastSyncOk = await _safeSave(ref.read(profileCloudRepositoryProvider), uid, removePhoto: true);
   }
 }
 

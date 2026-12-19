@@ -62,7 +62,10 @@ class _ProfilePhotoSectionState extends ConsumerState<ProfilePhotoSection> {
                     OutlinedButton.icon(
                       onPressed: _busy
                           ? null
-                          : () => _run(() async => await controller.pick() ? l10n.photoUpdated : null),
+                          : () => _run(() async {
+                                if (!await controller.pick()) return null;
+                                return controller.lastSyncOk ? l10n.photoUpdated : l10n.photoNotSynced;
+                              }),
                       icon: _busy
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.photo_camera_outlined, size: Sizes.icon),
@@ -74,7 +77,7 @@ class _ProfilePhotoSectionState extends ConsumerState<ProfilePhotoSection> {
                             ? null
                             : () => _run(() async {
                                   await controller.remove();
-                                  return l10n.photoRemoved;
+                                  return controller.lastSyncOk ? l10n.photoRemoved : l10n.photoNotSynced;
                                 }),
                         child: Text(l10n.removePhoto),
                       ),
