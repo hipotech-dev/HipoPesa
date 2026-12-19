@@ -7,6 +7,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/ui.dart';
 import '../finance/domain/money.dart';
+import '../notifications/alert_settings.dart';
 import 'profile_photo_section.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -17,6 +18,8 @@ class SettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
+    final alerts = ref.watch(alertPreferencesProvider);
+    final alertController = ref.read(alertPreferencesProvider.notifier);
     final titleStyle = Theme.of(context).textTheme.titleMedium;
 
     return Scaffold(
@@ -60,6 +63,40 @@ class SettingsPage extends ConsumerWidget {
                         selected: settings.defaultCurrency == c.code,
                         onSelected: (_) => controller.setDefaultCurrency(c.code),
                       ),
+                  ],
+                )),
+                const SizedBox(height: Space.lg),
+                _section(Icons.notifications_none_outlined, l10n.alertsSection, titleStyle, Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.alertsHint, style: Theme.of(context).textTheme.bodySmall),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.alertsBudgets),
+                      value: alerts.budgets,
+                      onChanged: alertController.setBudgets,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.alertsGoals),
+                      value: alerts.goals,
+                      onChanged: alertController.setGoals,
+                    ),
+                    const SizedBox(height: Space.sm),
+                    Text(l10n.alertsWarnAt, style: Theme.of(context).textTheme.labelLarge),
+                    const SizedBox(height: Space.sm),
+                    Wrap(
+                      spacing: Space.sm,
+                      runSpacing: Space.sm,
+                      children: [
+                        for (final p in warnPercentChoices)
+                          ChoiceChip(
+                            label: Text('$p%'),
+                            selected: alerts.warnPercent == p,
+                            onSelected: alerts.budgets ? (_) => alertController.setWarnPercent(p) : null,
+                          ),
+                      ],
+                    ),
                   ],
                 )),
               ],

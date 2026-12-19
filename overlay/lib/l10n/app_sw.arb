@@ -434,5 +434,111 @@
   "goalHistory": "Historia",
   "goalDeleteConfirm": "Futa lengo hili na historia yake?",
   "goalEntryDeposit": "Amana",
-  "goalEntryWithdrawal": "Utoaji"
+  "goalEntryWithdrawal": "Utoaji",
+  "notifications": "Arifa",
+  "notificationsEmpty": "Hakuna arifa",
+  "notificationsEmptyBody": "Arifa tulivu kuhusu bajeti na malengo yako ya akiba zitaonekana hapa.",
+  "notificationsMarkAllRead": "Weka zote kuwa zimesomwa",
+  "notificationsClear": "Futa zote",
+  "notificationDismiss": "Ondoa",
+  "notificationsUnread": "Arifa, {count} hazijasomwa",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertBudgetWarningTitle": "Bajeti inakaribia kuisha",
+  "alertBudgetWarningBody": "{category} ({period}): {percent}% imetumika, {spent} kati ya {limit}.",
+  "@alertBudgetWarningBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertBudgetExceededTitle": "Bajeti imepitwa",
+  "alertBudgetExceededBody": "{category} ({period}): {over} zaidi ya kikomo cha {limit}.",
+  "@alertBudgetExceededBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalReachedTitle": "Lengo la akiba limefikiwa",
+  "alertGoalReachedBody": "{name}: umeweka akiba ya {target}. Hongera.",
+  "@alertGoalReachedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalDueTitle": "Tarehe ya lengo inakaribia",
+  "alertGoalDueBody": "{name}: {saved} kati ya {target} zimewekwa. Tarehe ya lengo {date}.",
+  "@alertGoalDueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalOverdueTitle": "Tarehe ya lengo imepita",
+  "alertGoalOverdueBody": "{name}: {saved} kati ya {target} zimewekwa. Tarehe ya lengo {date} imepita.",
+  "@alertGoalOverdueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsSection": "Arifa tulivu",
+  "alertsHint": "Hakuna sauti wala madirisha ibukizi. Arifa huhifadhiwa programu ikiwa wazi na kuonyeshwa kwenye kengele.",
+  "alertsBudgets": "Arifa za bajeti",
+  "alertsGoals": "Arifa za malengo ya akiba",
+  "alertsWarnAt": "Nionye bajeti inapofikia"
 }
