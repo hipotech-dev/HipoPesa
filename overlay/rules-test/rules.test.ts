@@ -18,7 +18,7 @@ beforeAll(async () => {
 afterAll(() => env.cleanup());
 beforeEach(() => env.clearFirestore());
 
-const ctx = (uid = 'u1', authTime = nowSec() - 60, extra: Record<string, unknown> = {}): Firestore =>
+const ctx = (uid = 'u1', authTime = Number(SID), extra: Record<string, unknown> = {}): Firestore =>
   env.authenticatedContext(uid, {email_verified: true, auth_time: authTime, ...extra}).firestore() as unknown as Firestore;
 const recent = (uid = 'u1') => ctx(uid, nowSec() - 5);
 const stale = (uid = 'u1') => ctx(uid, nowSec() - 3600);
@@ -156,10 +156,11 @@ describe('guessing', () => {
   });
   it('a guess cannot be written without counting it', async () => {
     await seed();
-    await assertFails(setDoc(doc(ctx(), 'users/u1/security/attempt'), {guess: HASH, at: serverTimestamp(), sid: SID}));
-    const b = writeBatch(ctx());
-    b.set(doc(ctx(), 'users/u1/security/attempt'), {guess: HASH, at: serverTimestamp(), sid: SID});
-    b.update(doc(ctx(), 'users/u1/security/gate'), {failed: 0, lastAttemptAt: serverTimestamp()});
+    const db = ctx();
+    await assertFails(setDoc(doc(db, 'users/u1/security/attempt'), {guess: HASH, at: serverTimestamp(), sid: SID}));
+    const b = writeBatch(db);
+    b.set(doc(db, 'users/u1/security/attempt'), {guess: HASH, at: serverTimestamp(), sid: SID});
+    b.update(doc(db, 'users/u1/security/gate'), {failed: 0, lastAttemptAt: serverTimestamp()});
     await assertFails(b.commit());
   });
   it('the counter can only go up by one', async () => {
