@@ -168,5 +168,403 @@
   "accountMenu": "Menyu ya akaunti",
   "passwordRuleLength": "Angalau herufi 8",
   "passwordRuleMatch": "Nywila zinafanana",
-  "verifyHint": "Huoni barua pepe? Angalia folda ya barua taka (spam)."
+  "verifyHint": "Huoni barua pepe? Angalia folda ya barua taka (spam).",
+  "budgetThisMonth": "Bajeti za mwezi kwa {currency}",
+  "@budgetThisMonth": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAdd": "Ongeza bajeti",
+  "budgetEmpty": "Bado hakuna bajeti",
+  "budgetAll": "Matumizi yote",
+  "budgetLimit": "Kikomo cha mwezi",
+  "budgetInvalid": "Weka kiasi kinachozidi sifuri",
+  "budgetSpent": "{spent} kati ya {limit} ({percent}%)",
+  "@budgetSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetLeft": "Imebaki {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "Umezidi bajeti kwa {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSubtitle": "Taarifa kutokana na miamala uliyorekodi",
+  "periodHeading": "Kipindi",
+  "presetToday": "Leo",
+  "presetYesterday": "Jana",
+  "presetLast7": "Siku 7 zilizopita",
+  "presetLast30": "Siku 30 zilizopita",
+  "presetThisWeek": "Wiki hii",
+  "presetLastWeek": "Wiki iliyopita",
+  "presetLastMonth": "Mwezi uliopita",
+  "presetThisYear": "Mwaka huu",
+  "presetLastYear": "Mwaka uliopita",
+  "presetCustom": "Kipindi maalum",
+  "pickDateRange": "Badilisha tarehe",
+  "customRangeNeeded": "Chagua tarehe ya kuanza na ya kumaliza ili uone taarifa yako.",
+  "allAccounts": "Akaunti zote",
+  "reportCurrencyNote": "Taarifa huonyesha sarafu moja kwa wakati mmoja. Kiasi hakibadilishwi kati ya sarafu.",
+  "noTxInPeriod": "Hakuna miamala katika kipindi hiki.",
+  "statementPreview": "Mwonekano wa taarifa",
+  "previewStatement": "Angalia taarifa",
+  "downloadPdf": "Pakua PDF",
+  "exportCsv": "Hamisha CSV",
+  "exportExcelCsv": "CSV ya Excel",
+  "shareStatement": "Shiriki",
+  "printStatement": "Chapisha",
+  "exportFailed": "Imeshindwa kutengeneza faili. Tafadhali jaribu tena.",
+  "shareFallback": "Kushiriki hakupatikani kwenye kivinjari hiki, kwa hiyo faili imepakuliwa.",
+  "printFailed": "Imeshindwa kufungua uchapishaji. Jaribu kupakua PDF badala yake.",
+  "stmtTitle": "Taarifa ya Fedha",
+  "stmtPreparedFor": "Imeandaliwa kwa",
+  "stmtGeneratedOn": "Imetolewa tarehe",
+  "stmtSummary": "Muhtasari",
+  "stmtTotalIncome": "Jumla ya mapato",
+  "stmtTotalExpenses": "Jumla ya matumizi",
+  "stmtTransfersNet": "Uhamisho (jumla)",
+  "stmtClosingBalance": "Salio la mwisho",
+  "stmtTransactions": "Miamala",
+  "stmtTime": "Muda",
+  "stmtDescription": "Maelezo",
+  "stmtType": "Aina",
+  "stmtBalance": "Salio",
+  "stmtTotals": "Jumla",
+  "stmtSpendingByCategory": "Matumizi kwa kundi",
+  "stmtIncomeBreakdown": "Mchanganuo wa mapato",
+  "stmtDailyTotals": "Jumla za kila siku",
+  "stmtBudgetPerformance": "Utendaji wa bajeti",
+  "stmtBudgetSpent": "Yaliyotumika kwenye kipindi",
+  "stmtBudgetRemaining": "Kilichobaki",
+  "stmtSavingsSummary": "Akaunti za akiba",
+  "stmtDisclaimer": "Salio huhesabiwa kutokana na miamala iliyorekodiwa kwenye HipoPesa. Halijathibitishwa na benki wala mtoa huduma wa pesa kwa simu.",
+  "exportReady": "{name} iko tayari.",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtPageOf": "Ukurasa {page} kati ya {pages}",
+  "@stmtPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingMorning": "Habari za asubuhi",
+  "greetingAfternoon": "Habari za mchana",
+  "greetingEvening": "Habari za jioni",
+  "hideBalance": "Ficha salio",
+  "showBalance": "Onyesha salio",
+  "balanceChangeThisMonth": "{percent} mwezi huu",
+  "@balanceChangeThisMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBudget": "Bajeti ya mwezi",
+  "manageBudgets": "Nenda kwenye bajeti",
+  "transferUnavailable": "Uhamisho unahitaji akaunti mbili zenye sarafu moja.",
+  "dateToday": "Leo",
+  "dateYesterday": "Jana",
+  "profilePhoto": "Picha ya wasifu",
+  "profilePhotoHint": "Inaonekana kwenye dashibodi yako na kwenye kila kifaa unachoingia.",
+  "uploadPhoto": "Pakia picha",
+  "changePhoto": "Badilisha picha",
+  "removePhoto": "Ondoa",
+  "photoUpdated": "Picha ya wasifu imesasishwa.",
+  "photoRemoved": "Picha ya wasifu imeondolewa.",
+  "photoError": "Imeshindwa kutumia picha hiyo. Jaribu nyingine.",
+  "noAccountsInCurrency": "Bado hakuna akaunti ya {currency}. Ongeza moja kuona jumla ya {currency}.",
+  "@noAccountsInCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsTab": "Bajeti",
+  "goalsTab": "Malengo ya akiba",
+  "periodDaily": "Kila siku",
+  "periodWeekly": "Kila wiki",
+  "periodMonthly": "Kila mwezi",
+  "periodCustom": "Maalum",
+  "budgetsIn": "Bajeti za {currency}",
+  "@budgetsIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLimitAmount": "Kikomo cha matumizi",
+  "budgetStartDate": "Tarehe ya kuanza",
+  "budgetEndDate": "Tarehe ya kuisha",
+  "budgetChooseDate": "Chagua tarehe",
+  "budgetDatesRequired": "Chagua tarehe ya kuanza na ya kuisha",
+  "budgetPerDay": "Unaweza kutumia {amount} kwa siku kwa muda uliobaki",
+  "@budgetPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUpcoming": "Inaanza {date}",
+  "@budgetUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetEnded": "Iliisha {date}",
+  "@budgetEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPrevious": "Kipindi kilichopita",
+  "budgetNext": "Kipindi kijacho",
+  "budgetCurrent": "Kipindi cha sasa",
+  "budgetEmptyBody": "Weka kikomo na matumizi yako yatafuatiliwa dhidi yake.",
+  "goalAdd": "Ongeza lengo la akiba",
+  "goalEmpty": "Hakuna malengo ya akiba bado",
+  "goalEmptyBody": "Weka lengo na uone akiba yako ikikua.",
+  "goalName": "Jina la lengo",
+  "goalNameRequired": "Weka jina",
+  "goalTarget": "Kiasi cha lengo",
+  "goalTargetDate": "Tarehe ya lengo (hiari)",
+  "goalClearDate": "Futa tarehe",
+  "goalTracking": "Maendeleo yanafuatiliwaje?",
+  "goalManual": "Nitaweka na kutoa mwenyewe",
+  "goalLinked": "Fuata akaunti ya akiba",
+  "goalChooseAccount": "Chagua akaunti",
+  "goalNoAccounts": "Huna akaunti za {currency} za kuunganisha bado.",
+  "@goalNoAccounts": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSaved": "{saved} kati ya {target}",
+  "@goalSaved": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalToGo": "Zimebaki {amount}",
+  "@goalToGo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReached": "Lengo limefikiwa",
+  "goalMonthly": "Weka {amount} kwa mwezi ili ufikie",
+  "@goalMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDueOn": "Tarehe ya lengo {date}",
+  "@goalDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalOverdue": "Tarehe ya lengo imepita",
+  "goalFollows": "Inafuata salio la {account}",
+  "@goalFollows": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAccountMissing": "Akaunti iliyounganishwa haipatikani. Hariri lengo uunganishe nyingine.",
+  "goalDeposit": "Weka pesa",
+  "goalWithdraw": "Toa pesa",
+  "goalAmount": "Kiasi",
+  "goalTooMuch": "Huwezi kutoa zaidi ya ulichoweka",
+  "goalHistory": "Historia",
+  "goalDeleteConfirm": "Futa lengo hili na historia yake?",
+  "goalEntryDeposit": "Amana",
+  "goalEntryWithdrawal": "Utoaji",
+  "notifications": "Arifa",
+  "notificationsEmpty": "Hakuna arifa",
+  "notificationsEmptyBody": "Arifa tulivu kuhusu bajeti na malengo yako ya akiba zitaonekana hapa.",
+  "notificationsMarkAllRead": "Weka zote kuwa zimesomwa",
+  "notificationsClear": "Futa zote",
+  "notificationDismiss": "Ondoa",
+  "notificationsUnread": "Arifa, {count} hazijasomwa",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertBudgetWarningTitle": "Bajeti inakaribia kuisha",
+  "alertBudgetWarningBody": "{category} ({period}): {percent}% imetumika, {spent} kati ya {limit}.",
+  "@alertBudgetWarningBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertBudgetExceededTitle": "Bajeti imepitwa",
+  "alertBudgetExceededBody": "{category} ({period}): {over} zaidi ya kikomo cha {limit}.",
+  "@alertBudgetExceededBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalReachedTitle": "Lengo la akiba limefikiwa",
+  "alertGoalReachedBody": "{name}: umeweka akiba ya {target}. Hongera.",
+  "@alertGoalReachedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalDueTitle": "Tarehe ya lengo inakaribia",
+  "alertGoalDueBody": "{name}: {saved} kati ya {target} zimewekwa. Tarehe ya lengo {date}.",
+  "@alertGoalDueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalOverdueTitle": "Tarehe ya lengo imepita",
+  "alertGoalOverdueBody": "{name}: {saved} kati ya {target} zimewekwa. Tarehe ya lengo {date} imepita.",
+  "@alertGoalOverdueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsSection": "Arifa tulivu",
+  "alertsHint": "Hakuna sauti wala madirisha ibukizi. Arifa huhifadhiwa programu ikiwa wazi na kuonyeshwa kwenye kengele.",
+  "alertsBudgets": "Arifa za bajeti",
+  "alertsGoals": "Arifa za malengo ya akiba",
+  "alertsWarnAt": "Nionye bajeti inapofikia",
+  "photoNotSynced": "Imehifadhiwa kwenye kifaa hiki, lakini bado haijahifadhiwa kwenye akaunti yako, kwa hiyo vifaa vyako vingine havitaiona. Angalia mtandao wako na ujaribu tena.",
+  "accountCardDetails": "Maelezo",
+  "accountCardSelected": "Imechaguliwa",
+  "accountCardShow": "Leta akaunti hii mbele",
+  "accountCardOpen": "Fungua maelezo ya akaunti",
+  "accountCardCounter": "Akaunti {current} kati ya {total}",
+  "@accountCardCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCardPrevious": "Akaunti iliyotangulia",
+  "accountCardNext": "Akaunti inayofuata",
+  "accountSince": "Tangu {date}",
+  "@accountSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

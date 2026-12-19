@@ -175,5 +175,403 @@
   },
   "passwordRuleLength": "At least 8 characters",
   "passwordRuleMatch": "Passwords match",
-  "verifyHint": "Can't find the email? Check your spam or junk folder."
+  "verifyHint": "Can't find the email? Check your spam or junk folder.",
+  "budgetThisMonth": "Monthly budgets in {currency}",
+  "@budgetThisMonth": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAdd": "Add budget",
+  "budgetEmpty": "No budgets yet",
+  "budgetAll": "All spending",
+  "budgetLimit": "Monthly limit",
+  "budgetInvalid": "Enter an amount above zero",
+  "budgetSpent": "{spent} of {limit} ({percent}%)",
+  "@budgetSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "{amount} over budget",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSubtitle": "Statements from your recorded transactions",
+  "periodHeading": "Period",
+  "presetToday": "Today",
+  "presetYesterday": "Yesterday",
+  "presetLast7": "Last 7 days",
+  "presetLast30": "Last 30 days",
+  "presetThisWeek": "This week",
+  "presetLastWeek": "Last week",
+  "presetLastMonth": "Last month",
+  "presetThisYear": "This year",
+  "presetLastYear": "Last year",
+  "presetCustom": "Custom range",
+  "pickDateRange": "Change dates",
+  "customRangeNeeded": "Choose a start and end date to see your statement.",
+  "allAccounts": "All accounts",
+  "reportCurrencyNote": "Statements show one currency at a time. Amounts are never converted.",
+  "noTxInPeriod": "No transactions in this period.",
+  "statementPreview": "Statement preview",
+  "previewStatement": "Preview statement",
+  "downloadPdf": "Download PDF",
+  "exportCsv": "Export CSV",
+  "exportExcelCsv": "Excel CSV",
+  "shareStatement": "Share",
+  "printStatement": "Print",
+  "exportFailed": "Couldn't create the file. Please try again.",
+  "shareFallback": "Sharing isn't available in this browser, so the file was downloaded instead.",
+  "printFailed": "Couldn't open printing. Try downloading the PDF instead.",
+  "stmtTitle": "Account statement",
+  "stmtPreparedFor": "Prepared for",
+  "stmtGeneratedOn": "Generated on",
+  "stmtSummary": "Summary",
+  "stmtTotalIncome": "Total income",
+  "stmtTotalExpenses": "Total expenses",
+  "stmtTransfersNet": "Net transfers",
+  "stmtClosingBalance": "Closing balance",
+  "stmtTransactions": "Transactions",
+  "stmtTime": "Time",
+  "stmtDescription": "Description",
+  "stmtType": "Type",
+  "stmtBalance": "Balance",
+  "stmtTotals": "Totals",
+  "stmtSpendingByCategory": "Spending by category",
+  "stmtIncomeBreakdown": "Income breakdown",
+  "stmtDailyTotals": "Daily totals",
+  "stmtBudgetPerformance": "Budget performance",
+  "stmtBudgetSpent": "Spent in period",
+  "stmtBudgetRemaining": "Remaining",
+  "stmtSavingsSummary": "Savings accounts",
+  "stmtDisclaimer": "Balances are calculated from the transactions recorded in HipoPesa. They are not confirmed by any bank or mobile money provider.",
+  "exportReady": "{name} is ready.",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtPageOf": "Page {page} of {pages}",
+  "@stmtPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "hideBalance": "Hide balance",
+  "showBalance": "Show balance",
+  "balanceChangeThisMonth": "{percent} this month",
+  "@balanceChangeThisMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBudget": "Monthly budget",
+  "manageBudgets": "Go to budgets",
+  "transferUnavailable": "Transfers need two accounts in the same currency.",
+  "dateToday": "Today",
+  "dateYesterday": "Yesterday",
+  "profilePhoto": "Profile photo",
+  "profilePhotoHint": "Shown on your dashboard and on every device you sign in on.",
+  "uploadPhoto": "Upload photo",
+  "changePhoto": "Change photo",
+  "removePhoto": "Remove",
+  "photoUpdated": "Profile photo updated.",
+  "photoRemoved": "Profile photo removed.",
+  "photoError": "Could not use that image. Try another one.",
+  "noAccountsInCurrency": "No {currency} accounts yet. Add one to see {currency} totals.",
+  "@noAccountsInCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsTab": "Budgets",
+  "goalsTab": "Savings goals",
+  "periodDaily": "Daily",
+  "periodWeekly": "Weekly",
+  "periodMonthly": "Monthly",
+  "periodCustom": "Custom",
+  "budgetsIn": "Budgets in {currency}",
+  "@budgetsIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLimitAmount": "Spending limit",
+  "budgetStartDate": "Start date",
+  "budgetEndDate": "End date",
+  "budgetChooseDate": "Choose date",
+  "budgetDatesRequired": "Choose a start and an end date",
+  "budgetPerDay": "You can spend {amount} a day for the rest of the period",
+  "@budgetPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUpcoming": "Starts {date}",
+  "@budgetUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetEnded": "Ended {date}",
+  "@budgetEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPrevious": "Previous period",
+  "budgetNext": "Next period",
+  "budgetCurrent": "Current period",
+  "budgetEmptyBody": "Set a limit and your spending will be tracked against it.",
+  "goalAdd": "Add savings goal",
+  "goalEmpty": "No savings goals yet",
+  "goalEmptyBody": "Set a target and watch your savings grow.",
+  "goalName": "Goal name",
+  "goalNameRequired": "Enter a name",
+  "goalTarget": "Target amount",
+  "goalTargetDate": "Target date (optional)",
+  "goalClearDate": "Clear date",
+  "goalTracking": "How is progress tracked?",
+  "goalManual": "Add and withdraw myself",
+  "goalLinked": "Follow a savings account",
+  "goalChooseAccount": "Choose an account",
+  "goalNoAccounts": "You have no {currency} accounts to link yet.",
+  "@goalNoAccounts": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSaved": "{saved} of {target}",
+  "@goalSaved": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalToGo": "{amount} to go",
+  "@goalToGo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReached": "Goal reached",
+  "goalMonthly": "Save {amount} a month to get there",
+  "@goalMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDueOn": "Target date {date}",
+  "@goalDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalOverdue": "Target date passed",
+  "goalFollows": "Follows the balance of {account}",
+  "@goalFollows": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAccountMissing": "The linked account was not found. Edit the goal to link another.",
+  "goalDeposit": "Add money",
+  "goalWithdraw": "Withdraw",
+  "goalAmount": "Amount",
+  "goalTooMuch": "You cannot withdraw more than is saved",
+  "goalHistory": "History",
+  "goalDeleteConfirm": "Delete this goal and its history?",
+  "goalEntryDeposit": "Deposit",
+  "goalEntryWithdrawal": "Withdrawal",
+  "notifications": "Notifications",
+  "notificationsEmpty": "No alerts",
+  "notificationsEmptyBody": "Quiet alerts about your budgets and savings goals will appear here.",
+  "notificationsMarkAllRead": "Mark all as read",
+  "notificationsClear": "Clear all",
+  "notificationDismiss": "Dismiss",
+  "notificationsUnread": "Notifications, {count} unread",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertBudgetWarningTitle": "Budget nearly used",
+  "alertBudgetWarningBody": "{category} ({period}): {percent}% used, {spent} of {limit}.",
+  "@alertBudgetWarningBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertBudgetExceededTitle": "Over budget",
+  "alertBudgetExceededBody": "{category} ({period}): {over} over the {limit} limit.",
+  "@alertBudgetExceededBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalReachedTitle": "Savings goal reached",
+  "alertGoalReachedBody": "{name}: you saved {target}. Well done.",
+  "@alertGoalReachedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalDueTitle": "Goal date is near",
+  "alertGoalDueBody": "{name}: {saved} of {target} saved. Target date {date}.",
+  "@alertGoalDueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertGoalOverdueTitle": "Goal date passed",
+  "alertGoalOverdueBody": "{name}: {saved} of {target} saved. The target date {date} has passed.",
+  "@alertGoalOverdueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsSection": "Quiet alerts",
+  "alertsHint": "No sounds or pop-ups. Alerts are saved when the app is open and shown with the bell.",
+  "alertsBudgets": "Budget alerts",
+  "alertsGoals": "Savings goal alerts",
+  "alertsWarnAt": "Warn me when a budget reaches",
+  "photoNotSynced": "Saved on this device, but not to your account yet, so your other devices will not show it. Check your connection and try again.",
+  "accountCardDetails": "Details",
+  "accountCardSelected": "Selected",
+  "accountCardShow": "Bring this account to the front",
+  "accountCardOpen": "Open account details",
+  "accountCardCounter": "Account {current} of {total}",
+  "@accountCardCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCardPrevious": "Previous account",
+  "accountCardNext": "Next account",
+  "accountSince": "Since {date}",
+  "@accountSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
