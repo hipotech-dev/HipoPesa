@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../savings/savings_data.dart';
+import '../../savings/savings_goal.dart';
 import '../application/finance_providers.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance_models.dart';
@@ -137,7 +138,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     final messenger = ScaffoldMessenger.of(context);
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
-    final goalAccountIds = [for (final g in ref.read(goalsProvider).value ?? const []) g.accountId];
+    final goalAccountIds = <String?>[for (final g in ref.read(goalsProvider).value ?? const <SavingsGoal>[]) g.accountId];
     final blockers = accountDeletionBlockers(
       accountId: _id,
       transactions: data.transactions,

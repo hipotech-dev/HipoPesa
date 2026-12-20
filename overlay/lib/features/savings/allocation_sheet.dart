@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/ui.dart';
 import '../finance/application/finance_providers.dart';
-import '../finance/domain/finance_models.dart';
 import '../finance/domain/money.dart';
 import '../finance/presentation/format_helpers.dart';
 import 'savings_allocation.dart';
