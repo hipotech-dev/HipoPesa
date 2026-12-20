@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hipopesa/features/finance/domain/finance_models.dart';
 import 'package:hipopesa/features/savings/savings_allocation.dart';
 
 import 'ledger_policy_test.dart' show acct;

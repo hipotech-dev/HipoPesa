@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
 import '../application/finance_providers.dart';
+import '../data/finance_repository.dart';
 import '../domain/finance_models.dart';
 import '../domain/ledger_policy.dart';
 import '../domain/money.dart';
