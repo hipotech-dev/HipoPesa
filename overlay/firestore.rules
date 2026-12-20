@@ -181,20 +181,44 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(uid)/accounts/$(id));
     }
 
+    // Accounts. archived / allowOverdraft / overdraftLimitMinor are optional so older accounts stay valid.
+    // hasActivity is set (by the app, in the same batch as the first transaction that touches the
+    // account) and can never be removed: the rules use it to refuse deleting an account with history.
     function validAccount(d) {
       return d.keys().hasAll(['name', 'type', 'currency', 'openingBalanceMinor', 'createdAt', 'updatedAt'])
-        && d.keys().hasOnly(['name', 'type', 'currency', 'openingBalanceMinor', 'description', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['name', 'type', 'currency', 'openingBalanceMinor', 'description', 'createdAt', 'updatedAt',
+                             'archived', 'allowOverdraft', 'overdraftLimitMinor', 'hasActivity'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
         && d.type in ['cash', 'bank', 'mobileMoney', 'savings', 'other']
         && currencyOk(d.currency)
         && d.openingBalanceMinor is int && d.openingBalanceMinor >= 0 && d.openingBalanceMinor <= 999999999999999
         && (!('description' in d) || textOk(d.description, 300))
+        && (!('archived' in d) || d.archived is bool)
+        && (!('hasActivity' in d) || d.hasActivity == true)
+        && (!('allowOverdraft' in d) || d.allowOverdraft is bool)
+        && (!('overdraftLimitMinor' in d)
+              || (d.overdraftLimitMinor is int && d.overdraftLimitMinor >= 0
+                  && d.overdraftLimitMinor <= 999999999999999
+                  && d.get('allowOverdraft', false) == true))
         && d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+
+    function accountP(uid, id) {
+      return /databases/$(database)/documents/users/$(uid)/accounts/$(id);
+    }
+
+    function accountDoc(uid, id) {
+      return get(accountP(uid, id)).data;
+    }
+
+    function kindOf(d) {
+      return d.get('kind', 'standard');
     }
 
     function validTransaction(d) {
       return d.keys().hasAll(['type', 'title', 'amountMinor', 'currency', 'accountId', 'paymentMethod', 'occurredAt', 'createdAt', 'updatedAt'])
-        && d.keys().hasOnly(['type', 'title', 'amountMinor', 'currency', 'accountId', 'toAccountId', 'categoryId', 'description', 'paymentMethod', 'occurredAt', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['type', 'title', 'amountMinor', 'currency', 'accountId', 'toAccountId', 'categoryId', 'description', 'paymentMethod', 'occurredAt', 'createdAt', 'updatedAt',
+                             'kind', 'refundOfId', 'adjustmentFromMinor', 'adjustmentToMinor', 'reason'])
         && d.type in ['income', 'expense', 'transfer']
         && textOk(d.title, 120)
         && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 999999999999999
@@ -206,34 +230,92 @@ service cloud.firestore {
         && (!('categoryId' in d) || textOk(d.categoryId, 64))
         && (d.type == 'transfer'
               ? ('toAccountId' in d && d.toAccountId is string && d.toAccountId != d.accountId)
-              : !('toAccountId' in d));
+              : !('toAccountId' in d))
+        && validKind(d);
     }
 
+    // standard: no refund or correction fields. refund: income that points at an expense.
+    // adjustment: an audited correction with a reason and the before/after amounts.
+    function validKind(d) {
+      return kindOf(d) in ['standard', 'refund', 'adjustment']
+        && (kindOf(d) == 'standard'
+              ? (!('refundOfId' in d) && !('adjustmentFromMinor' in d) && !('adjustmentToMinor' in d) && !('reason' in d))
+              : true)
+        && (kindOf(d) == 'refund'
+              ? (d.type == 'income' && 'refundOfId' in d && textOk(d.refundOfId, 128) && d.refundOfId.size() > 0
+                  && !('adjustmentFromMinor' in d) && !('adjustmentToMinor' in d)
+                  && (!('reason' in d) || textOk(d.reason, 200)))
+              : true)
+        && (kindOf(d) == 'adjustment'
+              ? (d.type != 'transfer' && !('refundOfId' in d)
+                  && 'reason' in d && textOk(d.reason, 200) && d.reason.size() > 0
+                  && 'adjustmentFromMinor' in d && d.adjustmentFromMinor is int && d.adjustmentFromMinor >= 0
+                  && 'adjustmentToMinor' in d && d.adjustmentToMinor is int && d.adjustmentToMinor >= 0)
+              : true);
+    }
+
+    // Accounts must exist, be open (not archived), and use the transaction's currency; a transfer's
+    // destination must match too. Spending limits and cumulative refund totals need the trusted
+    // backend: rules cannot add up a collection.
     function referencesExist(uid, d) {
       return accountExists(uid, d.accountId)
-        && (d.type != 'transfer' || accountExists(uid, d.toAccountId));
+        && accountDoc(uid, d.accountId).currency == d.currency
+        && accountDoc(uid, d.accountId).get('archived', false) == false
+        && (d.type != 'transfer'
+              || (accountExists(uid, d.toAccountId)
+                  && accountDoc(uid, d.toAccountId).currency == d.currency
+                  && accountDoc(uid, d.toAccountId).get('archived', false) == false))
+        && (kindOf(d) != 'refund' || refundTargetOk(uid, d));
+    }
+
+    function refundTargetOk(uid, d) {
+      return exists(/databases/$(database)/documents/users/$(uid)/transactions/$(d.refundOfId))
+        && get(/databases/$(database)/documents/users/$(uid)/transactions/$(d.refundOfId)).data.type == 'expense'
+        && kindOf(get(/databases/$(database)/documents/users/$(uid)/transactions/$(d.refundOfId)).data) == 'standard'
+        && get(/databases/$(database)/documents/users/$(uid)/transactions/$(d.refundOfId)).data.accountId == d.accountId
+        && get(/databases/$(database)/documents/users/$(uid)/transactions/$(d.refundOfId)).data.currency == d.currency
+        && d.amountMinor <= get(/databases/$(database)/documents/users/$(uid)/transactions/$(d.refundOfId)).data.amountMinor;
+    }
+
+    // The account(s) a transaction touches must carry hasActivity once it exists, which is what
+    // later blocks deleting them. The app writes both documents in one batch.
+    function marksActivity(uid, d) {
+      return getAfter(accountP(uid, d.accountId)).data.get('hasActivity', false) == true
+        && (d.type != 'transfer' || getAfter(accountP(uid, d.toAccountId)).data.get('hasActivity', false) == true);
     }
 
     match /users/{uid}/accounts/{accountId} {
       allow read: if isUnlockedOwner(uid);
-      allow create: if isUnlockedOwner(uid) && validAccount(request.resource.data);
+      allow create: if isUnlockedOwner(uid)
+        && validAccount(request.resource.data)
+        && !('hasActivity' in request.resource.data);
+      // hasActivity can be set but never cleared; currency and creation time never change.
       allow update: if isUnlockedOwner(uid)
         && validAccount(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.currency == resource.data.currency;
-      allow delete: if isUnlockedOwner(uid);
+        && request.resource.data.currency == resource.data.currency
+        && (resource.data.get('hasActivity', false) == false || request.resource.data.get('hasActivity', false) == true);
+      // An account with history (or any posted transaction) cannot be deleted: archive it instead.
+      allow delete: if isUnlockedOwner(uid) && resource.data.get('hasActivity', false) == false;
     }
 
     match /users/{uid}/transactions/{transactionId} {
       allow read: if isUnlockedOwner(uid);
       allow create: if isUnlockedOwner(uid)
         && validTransaction(request.resource.data)
-        && referencesExist(uid, request.resource.data);
+        && referencesExist(uid, request.resource.data)
+        && marksActivity(uid, request.resource.data);
+      // Posted history is not rewritten: corrections are never edited, and neither the kind nor the
+      // refund link can change. createdAt is immutable.
       allow update: if isUnlockedOwner(uid)
         && validTransaction(request.resource.data)
         && referencesExist(uid, request.resource.data)
-        && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if isUnlockedOwner(uid);
+        && marksActivity(uid, request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && kindOf(resource.data) != 'adjustment'
+        && kindOf(request.resource.data) == kindOf(resource.data)
+        && request.resource.data.get('refundOfId', '') == resource.data.get('refundOfId', '');
+      allow delete: if isUnlockedOwner(uid) && kindOf(resource.data) != 'adjustment';
     }
 
     // One small document per user: profile photo thumbnail and default currency,
@@ -297,11 +379,18 @@ service cloud.firestore {
         && d.createdAt is timestamp;
     }
 
+    // A linked goal follows an existing account of the same currency.
+    function goalLinkOk(uid, d) {
+      return !('accountId' in d)
+        || (accountExists(uid, d.accountId) && accountDoc(uid, d.accountId).currency == d.currency);
+    }
+
     match /users/{uid}/goals/{goalId} {
       allow read, delete: if isUnlockedOwner(uid);
-      allow create: if isUnlockedOwner(uid) && validGoal(request.resource.data);
+      allow create: if isUnlockedOwner(uid) && validGoal(request.resource.data) && goalLinkOk(uid, request.resource.data);
       allow update: if isUnlockedOwner(uid)
         && validGoal(request.resource.data)
+        && goalLinkOk(uid, request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.currency == resource.data.currency;
     }
@@ -321,6 +410,32 @@ service cloud.firestore {
         && request.resource.data.date is timestamp
         && request.resource.data.createdAt is timestamp;
       allow update: if false;
+    }
+
+    // Money set aside for a goal inside an existing account. Entries are added and never edited.
+    // The goal must be a manual goal and the account must exist, be open and share the currency.
+    // "Not more than is free" needs the account balance, which rules cannot add up: the app checks it.
+    match /users/{uid}/goalAllocations/{entryId} {
+      allow read, delete: if isUnlockedOwner(uid);
+      allow create: if isUnlockedOwner(uid)
+        && request.resource.data.keys().hasAll(['goalId', 'accountId', 'currency', 'type', 'amountMinor', 'date', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['goalId', 'accountId', 'currency', 'type', 'amountMinor', 'date', 'createdAt'])
+        && textOk(request.resource.data.goalId, 128)
+        && textOk(request.resource.data.accountId, 128)
+        && currencyOk(request.resource.data.currency)
+        && request.resource.data.type in ['allocate', 'release']
+        && request.resource.data.amountMinor is int
+        && request.resource.data.amountMinor > 0
+        && request.resource.data.amountMinor <= 999999999999999
+        && request.resource.data.date is timestamp
+        && request.resource.data.createdAt is timestamp
+        && exists(/databases/$(database)/documents/users/$(uid)/goals/$(request.resource.data.goalId))
+        && get(/databases/$(database)/documents/users/$(uid)/goals/$(request.resource.data.goalId)).data.currency == request.resource.data.currency
+        && !('accountId' in get(/databases/$(database)/documents/users/$(uid)/goals/$(request.resource.data.goalId)).data)
+        && accountExists(uid, request.resource.data.accountId)
+        && accountDoc(uid, request.resource.data.accountId).currency == request.resource.data.currency
+        && (request.resource.data.type == 'release'
+            || accountDoc(uid, request.resource.data.accountId).get('archived', false) == false);
     }
 
     // Quiet in-app alerts about budgets and savings goals. The document id is worked

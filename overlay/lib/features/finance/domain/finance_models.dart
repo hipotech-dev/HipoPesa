@@ -4,6 +4,15 @@ enum TxType { income, expense, transfer }
 
 enum PaymentMethod { cash, bank, mobileMoney, card, other }
 
+/// What a transaction MEANS, separate from which way it moves money ([TxType]).
+///
+/// - standard: an ordinary income, expense or transfer (every record saved before this field existed).
+/// - refund: money returned for an earlier expense. Stored as income so balances stay exact,
+///   but it is NOT earned income: it reduces the spending of the expense it refers to.
+/// - adjustment: an audited correction (for example of an opening balance). Stored as income or
+///   expense by sign, but it is neither earned income nor spending.
+enum TxKind { standard, refund, adjustment }
+
 T enumFromName<T extends Enum>(List<T> values, String? name, T fallback) {
   for (final v in values) {
     if (v.name == name) return v;
@@ -20,6 +29,9 @@ class Account {
     required this.openingBalanceMinor,
     required this.createdAt,
     this.description,
+    this.archived = false,
+    this.allowOverdraft = false,
+    this.overdraftLimitMinor = 0,
   });
 
   final String id;
@@ -29,6 +41,15 @@ class Account {
   final int openingBalanceMinor;
   final DateTime createdAt;
   final String? description;
+
+  /// Archived accounts keep their history and appear in reports, but accept no new transactions.
+  final bool archived;
+
+  /// When false (the default) spending and transfers cannot take the balance below zero.
+  final bool allowOverdraft;
+
+  /// How far below zero the balance may go when [allowOverdraft] is true. Minor units, >= 0.
+  final int overdraftLimitMinor;
 }
 
 /// Named MoneyTransaction to avoid clashing with Firestore's Transaction.
@@ -48,6 +69,11 @@ class MoneyTransaction {
     this.toAccountId,
     this.categoryId,
     this.description,
+    this.kind = TxKind.standard,
+    this.refundOfId,
+    this.adjustmentFromMinor,
+    this.adjustmentToMinor,
+    this.reason,
   });
 
   final String id;
@@ -63,4 +89,16 @@ class MoneyTransaction {
   final String? toAccountId;
   final String? categoryId;
   final String? description;
+
+  final TxKind kind;
+
+  /// For a refund: the id of the expense it gives money back for.
+  final String? refundOfId;
+
+  /// For an adjustment of an opening balance: the amounts before and after the correction.
+  final int? adjustmentFromMinor;
+  final int? adjustmentToMinor;
+
+  /// Why a correction or refund was recorded.
+  final String? reason;
 }

@@ -12,7 +12,12 @@ Map<String, dynamic> accountToMap(Account a, DateTime now) => {
       'openingBalanceMinor': a.openingBalanceMinor,
       'createdAt': Timestamp.fromDate(a.createdAt),
       'updatedAt': Timestamp.fromDate(now),
-      if (a.description != null && a.description!.isNotEmpty) 'description': a.description,
+      'description': (a.description != null && a.description!.isNotEmpty) ? a.description : FieldValue.delete(),
+      // Always written, so un-archiving or switching the overdraft off really clears the stored value
+      // (accounts are saved with merge, which keeps fields that are not in the map).
+      'archived': a.archived,
+      'allowOverdraft': a.allowOverdraft,
+      'overdraftLimitMinor': a.allowOverdraft ? a.overdraftLimitMinor : FieldValue.delete(),
     };
 
 Account accountFromMap(String id, Map<String, dynamic> m) => Account(
@@ -23,6 +28,9 @@ Account accountFromMap(String id, Map<String, dynamic> m) => Account(
       openingBalanceMinor: (m['openingBalanceMinor'] as num?)?.toInt() ?? 0,
       createdAt: _dateOf(m['createdAt']),
       description: m['description'] as String?,
+      archived: m['archived'] == true,
+      allowOverdraft: m['allowOverdraft'] == true,
+      overdraftLimitMinor: (m['overdraftLimitMinor'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> transactionToMap(MoneyTransaction t) => {
@@ -38,6 +46,11 @@ Map<String, dynamic> transactionToMap(MoneyTransaction t) => {
       if (t.toAccountId != null) 'toAccountId': t.toAccountId,
       if (t.categoryId != null) 'categoryId': t.categoryId,
       if (t.description != null && t.description!.isNotEmpty) 'description': t.description,
+      if (t.kind != TxKind.standard) 'kind': t.kind.name,
+      if (t.refundOfId != null) 'refundOfId': t.refundOfId,
+      if (t.adjustmentFromMinor != null) 'adjustmentFromMinor': t.adjustmentFromMinor,
+      if (t.adjustmentToMinor != null) 'adjustmentToMinor': t.adjustmentToMinor,
+      if (t.reason != null && t.reason!.isNotEmpty) 'reason': t.reason,
     };
 
 MoneyTransaction transactionFromMap(String id, Map<String, dynamic> m) => MoneyTransaction(
@@ -54,6 +67,11 @@ MoneyTransaction transactionFromMap(String id, Map<String, dynamic> m) => MoneyT
       occurredAt: _dateOf(m['occurredAt']),
       createdAt: _dateOf(m['createdAt']),
       updatedAt: _dateOf(m['updatedAt']),
+      kind: enumFromName(TxKind.values, m['kind'] as String?, TxKind.standard),
+      refundOfId: m['refundOfId'] as String?,
+      adjustmentFromMinor: (m['adjustmentFromMinor'] as num?)?.toInt(),
+      adjustmentToMinor: (m['adjustmentToMinor'] as num?)?.toInt(),
+      reason: m['reason'] as String?,
     );
 
 class FirestoreFinanceRepository implements FinanceRepository {
@@ -80,14 +98,24 @@ class FirestoreFinanceRepository implements FinanceRepository {
 
   @override
   Future<void> saveAccount(String uid, Account account) =>
-      _col(uid, 'accounts').doc(account.id).set(accountToMap(account, DateTime.now()));
+      // merge keeps hasActivity, which only the transaction batch below may set and nothing may clear.
+      _col(uid, 'accounts').doc(account.id).set(accountToMap(account, DateTime.now()), SetOptions(merge: true));
 
   @override
   Future<void> deleteAccount(String uid, String id) => _col(uid, 'accounts').doc(id).delete();
 
   @override
-  Future<void> saveTransaction(String uid, MoneyTransaction transaction) =>
-      _col(uid, 'transactions').doc(transaction.id).set(transactionToMap(transaction));
+  Future<void> saveTransaction(String uid, MoneyTransaction transaction) {
+    // One atomic batch: the transaction and the hasActivity mark on every account it touches. The
+    // security rules require the mark, and use it to refuse deleting an account that has history.
+    final batch = _db.batch();
+    batch.set(_col(uid, 'transactions').doc(transaction.id), transactionToMap(transaction));
+    final touched = {transaction.accountId, if (transaction.toAccountId != null) transaction.toAccountId!};
+    for (final id in touched) {
+      batch.update(_col(uid, 'accounts').doc(id), {'hasActivity': true});
+    }
+    return batch.commit();
+  }
 
   @override
   Future<void> deleteTransaction(String uid, String id) => _col(uid, 'transactions').doc(id).delete();

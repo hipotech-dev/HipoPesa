@@ -121,3 +121,44 @@ so it is not created again. Settings has switches for budget and goal alerts and
 **Not in this milestone:** Cloud Functions that create alerts while the app is closed, and opt-in external push.
 Alerts appear the next time the app is opened. A goal that is reached, reduced and reached again does not alert twice.
 **Republish `firestore.rules`** (new `notifications` collection).
+
+## Financial integrity upgrade (in progress)
+Status of the engineering brief, honestly split. Details of the rules live in
+`lib/features/finance/domain/ledger_policy.dart` (pure, unit-tested) and `firestore.rules`.
+
+**Implemented**
+- Accounts: archive/restore, optional overdraft with a limit, available balance, case-insensitive unique names,
+  delete blocked when the account has history or linked goals (offers archive instead).
+- Opening balance is protected once an account has transactions; changing it records an audited adjustment
+  (before, after, difference, reason, date). The recorded opening balance and old transactions are never rewritten.
+- Posting rules before saving: positive amount, account exists and is open, currency matches, transfers need two
+  different open accounts of one currency, spending and transfers cannot exceed available funds (entries dated before
+  today are treated as history and skip only the funds rule).
+- Refund / adjustment model (`TxKind`): refunds point at an expense, cannot exceed it cumulatively, and reduce the
+  spending of the original expense's day and category in budgets (`spendingEntries`, shared by budgets).
+- Savings allocation rules (`savings_allocation.dart`): allocations never create money, the same money cannot be
+  earmarked twice, releases cannot exceed what is allocated. Domain only; see below.
+- Integrity check (`integrity_check.dart`): reports orphan references, currency mismatches, over-refunds and balance
+  mismatches. It never changes data.
+- Firestore rules: currency of a transaction must equal its account's, no activity on archived accounts, refund and
+  adjustment validation, corrections cannot be edited or deleted, kind/refund link/createdAt immutable, linked goal
+  currency, accounts with posted transactions cannot be deleted (`hasActivity`, set in the same batch as the transaction).
+- Rules tests for all of the above in `rules-test/rules.test.ts`.
+
+**Also implemented (screens):** Record a refund (button when editing an expense), set aside / release money for a
+manual savings goal (new `goalAllocations` collection, history on the goal card, goal delete blocked while money is
+set aside), archive and overdraft controls and opening-balance correction on the account form.
+
+**Not done yet** (do not treat as complete)
+- Trusted backend (Cloud Functions) for atomic posting, server-side available-funds and cumulative-refund checks,
+  idempotency keys and concurrent-spend protection. Rules cannot add up a collection, so until then two devices can
+  both pass the funds check on stale data.
+- Dashboard "available / allocated" figures, reconciliation screen, account-scoped and versioned budgets, recurring transactions, receipts, FX exchange operation, pagination,
+  offline pending-state UI, notifications for the new cases.
+- Statements now show a refund as negative spending in its category (not income). Opening-balance adjustments still
+  appear in the income/expense lines; they need their own column in the on-screen, PDF and CSV statement.
+- No paid services are used or needed: there is no Cloud Functions backend. Funds checks and cumulative refund totals
+  are enforced in the app, and the rules cover everything they can without adding up a collection.
+
+**Migration.** Run `scripts/backfill_has_activity.mjs --dry-run` once, then without it, so older accounts that already
+have transactions are protected from deletion by the rules. It only adds a field. Republish `firestore.rules`.
