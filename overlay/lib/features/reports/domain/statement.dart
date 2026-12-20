@@ -180,6 +180,10 @@ Statement buildStatement({
   final incomeTotals = <String, int>{};
   final dailyIncome = <DateTime, int>{};
   final dailyExpense = <DateTime, int>{};
+  final refundedCategory = <String, String>{
+    for (final t in transactions)
+      if (t.type == TxType.expense) t.id: t.categoryId ?? 'other_expense',
+  };
 
   for (final t in during) {
     final d = delta(t);
@@ -189,6 +193,14 @@ Statement buildStatement({
     var rowTransfer = 0;
     final day = dateOnly(t.occurredAt.toLocal());
     switch (t.type) {
+      case TxType.income when t.kind == TxKind.refund:
+        // A refund is not income: it is shown as negative spending in the category of the expense
+        // it gives money back for, so spending and the closing balance both stay correct.
+        rowExpense = -t.amountMinor;
+        expense += rowExpense;
+        final key = refundedCategory[t.refundOfId] ?? 'other_expense';
+        expenseTotals[key] = (expenseTotals[key] ?? 0) + rowExpense;
+        dailyExpense[day] = (dailyExpense[day] ?? 0) + rowExpense;
       case TxType.income:
         rowIncome = t.amountMinor;
         income += rowIncome;

@@ -8,9 +8,11 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../savings/savings_data.dart';
 import '../application/finance_providers.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance_models.dart';
+import '../domain/ledger_policy.dart';
 import '../domain/money.dart';
 import 'format_helpers.dart';
 
@@ -27,6 +29,10 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
   final _name = TextEditingController();
   final _balance = TextEditingController(text: '0');
   final _description = TextEditingController();
+  final _overdraft = TextEditingController();
+  bool _allowOverdraft = false;
+  bool _archived = false;
+  bool _openingLocked = false;
   late final String _id;
   AccountType _type = AccountType.cash;
   late String _currency;
@@ -50,6 +56,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     _name.dispose();
     _balance.dispose();
     _description.dispose();
+    _overdraft.dispose();
     super.dispose();
   }
 
@@ -69,6 +76,11 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     _type = account.type;
     _currency = account.currency;
     _createdAt = account.createdAt;
+    _allowOverdraft = account.allowOverdraft;
+    _archived = account.archived;
+    _overdraft.text = account.overdraftLimitMinor > 0 ? minorToPlain(account.overdraftLimitMinor, account.currency) : '';
+    // With history, the opening balance is protected: it changes only through an audited correction.
+    _openingLocked = !canEditOpeningBalanceDirectly(account.id, data.transactions);
   }
 
   Future<void> _save() async {
@@ -77,24 +89,40 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     final messenger = ScaffoldMessenger.of(context);
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
+    final data = ref.read(financeProvider).value;
+    final original = data?.accountById(_id);
+    final description = _description.text.trim();
+    final account = Account(
+      id: _id,
+      name: _name.text.trim(),
+      type: _type,
+      currency: _currency,
+      // A protected opening balance is never rewritten here; see the correction button.
+      openingBalanceMinor: (_openingLocked && original != null)
+          ? original.openingBalanceMinor
+          : (parseMinor(_balance.text, _currency) ?? 0),
+      createdAt: _createdAt ?? DateTime.now(),
+      description: description.isEmpty ? null : description,
+      archived: original?.archived ?? false,
+      allowOverdraft: _allowOverdraft,
+      overdraftLimitMinor: _allowOverdraft ? (parseMinor(_overdraft.text, _currency) ?? 0) : 0,
+    );
+    final rejection = validateAccountConfig(account: account, accounts: data?.accounts ?? const <Account>[]);
+    if (rejection != null) {
+      setState(() => _error = switch (rejection) {
+            AccountRejection.nameEmpty => l10n.fieldRequired,
+            AccountRejection.nameTaken => l10n.accountNameTaken,
+            AccountRejection.overdraftLimitInvalid => l10n.invalidOverdraftLimit,
+            _ => l10n.invalidOpeningBalance,
+          });
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final description = _description.text.trim();
-      await ref.read(financeRepositoryProvider).saveAccount(
-            uid,
-            Account(
-              id: _id,
-              name: _name.text.trim(),
-              type: _type,
-              currency: _currency,
-              openingBalanceMinor: parseMinor(_balance.text, _currency) ?? 0,
-              createdAt: _createdAt ?? DateTime.now(),
-              description: description.isEmpty ? null : description,
-            ),
-          );
+      await ref.read(financeRepositoryProvider).saveAccount(uid, account);
       messenger.showSnackBar(SnackBar(content: Text(l10n.accountSaved)));
       if (mounted) context.pop();
     } on Exception {
@@ -109,8 +137,14 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     final messenger = ScaffoldMessenger.of(context);
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
-    if (data.accountHasTransactions(_id)) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountBlocked)));
+    final goalAccountIds = [for (final g in ref.read(goalsProvider).value ?? const []) g.accountId];
+    final blockers = accountDeletionBlockers(
+      accountId: _id,
+      transactions: data.transactions,
+      goalAccountIds: goalAccountIds,
+    );
+    if (blockers.isNotEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountBlockedArchive)));
       return;
     }
     final confirmed = await confirmDelete(
@@ -124,6 +158,98 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
       await ref.read(financeRepositoryProvider).deleteAccount(uid, _id);
       messenger.showSnackBar(SnackBar(content: Text(l10n.accountDeleted)));
       if (mounted) context.pop();
+    } on Exception {
+      if (mounted) setState(() => _error = l10n.saveError);
+    }
+  }
+
+  Future<void> _setArchived(FinanceData data, bool archived) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final uid = ref.read(currentUidProvider);
+    final a = data.accountById(_id);
+    if (uid == null || a == null) return;
+    try {
+      await ref.read(financeRepositoryProvider).saveAccount(
+            uid,
+            Account(
+              id: a.id,
+              name: a.name,
+              type: a.type,
+              currency: a.currency,
+              openingBalanceMinor: a.openingBalanceMinor,
+              createdAt: a.createdAt,
+              description: a.description,
+              archived: archived,
+              allowOverdraft: a.allowOverdraft,
+              overdraftLimitMinor: a.overdraftLimitMinor,
+            ),
+          );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.accountSaved)));
+      if (mounted) setState(() => _archived = archived);
+    } on Exception {
+      if (mounted) setState(() => _error = l10n.saveError);
+    }
+  }
+
+  Future<void> _correctOpening(FinanceData data) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final uid = ref.read(currentUidProvider);
+    final account = data.accountById(_id);
+    if (uid == null || account == null) return;
+    final effective = effectiveOpeningBalanceMinor(account, data.transactions);
+    final amountCtl = TextEditingController(text: minorToPlain(effective, account.currency));
+    final reasonCtl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.correctOpeningBalance),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: amountCtl,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(labelText: l10n.openingBalance, suffixText: account.currency),
+            ),
+            const SizedBox(height: 12),
+            TextField(controller: reasonCtl, decoration: InputDecoration(labelText: l10n.correctionReason)),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.save)),
+        ],
+      ),
+    );
+    final newOpening = parseMinor(amountCtl.text, account.currency);
+    final reason = reasonCtl.text;
+    amountCtl.dispose();
+    reasonCtl.dispose();
+    if (ok != true || !mounted) return;
+    if (newOpening == null) {
+      setState(() => _error = l10n.invalidOpeningBalance);
+      return;
+    }
+    final repo = ref.read(financeRepositoryProvider);
+    final correction = buildOpeningBalanceCorrection(
+      account: account,
+      effectiveOpeningMinor: effective,
+      newOpeningMinor: newOpening,
+      reason: reason,
+      id: repo.newId(),
+      now: DateTime.now(),
+    );
+    if (correction == null) return;
+    if (validatePosting(tx: correction, accounts: data.accounts, existing: data.transactions) != null) {
+      setState(() => _error = l10n.fieldRequired);
+      return;
+    }
+    try {
+      await repo.saveTransaction(uid, correction);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.correctionSaved)));
     } on Exception {
       if (mounted) setState(() => _error = l10n.saveError);
     }
@@ -164,9 +290,42 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
                         controller: _balance,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                        decoration: InputDecoration(labelText: l10n.openingBalance, suffixText: _currency),
-                        validator: (v) => parseMinor(v ?? '', _currency) == null ? l10n.invalidOpeningBalance : null,
+                        readOnly: _openingLocked,
+                        decoration: InputDecoration(
+                          labelText: l10n.openingBalance,
+                          suffixText: _currency,
+                          helperText: _openingLocked ? l10n.openingBalanceLocked : null,
+                          helperMaxLines: 3,
+                        ),
+                        validator: (v) =>
+                            (_openingLocked || parseMinor(v ?? '', _currency) != null) ? null : l10n.invalidOpeningBalance,
                       ),
+                      if (_openingLocked) ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: _busy ? null : () => _correctOpening(data),
+                            child: Text(l10n.correctOpeningBalance),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.allowOverdraft),
+                        subtitle: Text(l10n.allowOverdraftHint),
+                        value: _allowOverdraft,
+                        onChanged: (v) => setState(() => _allowOverdraft = v),
+                      ),
+                      if (_allowOverdraft)
+                        TextFormField(
+                          controller: _overdraft,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                          decoration: InputDecoration(labelText: l10n.overdraftLimit, suffixText: _currency),
+                          validator: (v) => parseMinor(v ?? '', _currency) == null ? l10n.invalidOverdraftLimit : null,
+                        ),
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _description,
@@ -214,6 +373,13 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
                             : Text(l10n.save),
                       ),
                       if (_editing) ...[
+                        const SizedBox(height: 12),
+                        if (_archived) Text(l10n.accountArchivedNote, style: theme.textTheme.bodySmall),
+                        OutlinedButton(
+                          onPressed: _busy ? null : () => _setArchived(data, !_archived),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
+                          child: Text(_archived ? l10n.unarchiveAccount : l10n.archiveAccount),
+                        ),
                         const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: _busy ? null : () => _delete(data),

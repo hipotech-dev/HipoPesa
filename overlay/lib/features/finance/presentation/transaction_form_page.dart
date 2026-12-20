@@ -12,8 +12,10 @@ import '../application/finance_providers.dart';
 import '../data/finance_repository.dart';
 import '../domain/default_categories.dart';
 import '../domain/finance_models.dart';
+import '../domain/ledger_policy.dart';
 import '../domain/money.dart';
 import 'format_helpers.dart';
+import 'refund_sheet.dart';
 
 class TransactionFormPage extends ConsumerStatefulWidget {
   const TransactionFormPage({super.key, this.transactionId, this.initialType = TxType.expense});
@@ -86,7 +88,14 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _title.text = existing.title;
       _description.text = existing.description ?? '';
     }
-    if (_accountId == null && data.accounts.isNotEmpty) _accountId = data.accounts.first.id;
+    if (_accountId == null) {
+      for (final a in data.accounts) {
+        if (!a.archived) {
+          _accountId = a.id;
+          break;
+        }
+      }
+    }
   }
 
   Future<void> _pickDate() async {
@@ -142,35 +151,67 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       }
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
     final now = DateTime.now();
     final typedTitle = _title.text.trim();
     final description = _description.text.trim();
     final title = typedTitle.isNotEmpty
         ? typedTitle
         : (_type == TxType.transfer ? l10n.transfer : (categoryById(categoryId)?.nameFor(lang) ?? ''));
+
+    // Editing keeps what the form does not show (refund link, correction details).
+    MoneyTransaction? previous;
+    for (final t in data.transactions) {
+      if (t.id == _id) previous = t;
+    }
+    if (previous != null && previous.kind == TxKind.adjustment) {
+      // Corrections are audit entries. They are not edited in place.
+      setState(() => _error = l10n.postingRejected);
+      return;
+    }
+    final transaction = MoneyTransaction(
+      id: _id,
+      type: _type,
+      amountMinor: amount,
+      currency: account.currency,
+      accountId: account.id,
+      toAccountId: toAccountId,
+      categoryId: categoryId,
+      title: title,
+      description: description.isEmpty ? null : description,
+      paymentMethod: _method,
+      occurredAt: _date,
+      createdAt: _createdAt ?? now,
+      updatedAt: now,
+      kind: previous?.kind ?? TxKind.standard,
+      refundOfId: previous?.refundOfId,
+      reason: previous?.reason,
+    );
+
+    // Entries dated before today are genuine history, so the available-funds rule is not applied to them.
+    final isHistorical = _date.isBefore(DateTime(now.year, now.month, now.day));
+    final rejection = validatePosting(
+      tx: transaction,
+      accounts: data.accounts,
+      existing: data.transactions,
+      enforceFunds: !isHistorical,
+    );
+    if (rejection != null) {
+      setState(() => _error = switch (rejection) {
+            PostingRejection.insufficientFunds => l10n.postingInsufficientFunds,
+            PostingRejection.accountArchived || PostingRejection.destinationArchived => l10n.postingAccountArchived,
+            PostingRejection.sameAccount => l10n.sameAccountError,
+            PostingRejection.currencyMismatch => l10n.transferCurrencyMismatch,
+            _ => l10n.postingRejected,
+          });
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
-      await ref.read(financeRepositoryProvider).saveTransaction(
-            uid,
-            MoneyTransaction(
-              id: _id,
-              type: _type,
-              amountMinor: amount,
-              currency: account.currency,
-              accountId: account.id,
-              toAccountId: toAccountId,
-              categoryId: categoryId,
-              title: title,
-              description: description.isEmpty ? null : description,
-              paymentMethod: _method,
-              occurredAt: _date,
-              createdAt: _createdAt ?? now,
-              updatedAt: now,
-            ),
-          );
+      await ref.read(financeRepositoryProvider).saveTransaction(uid, transaction);
       messenger.showSnackBar(SnackBar(content: Text(l10n.transactionSaved)));
       if (mounted) context.pop();
     } on Exception {
@@ -180,11 +221,26 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     }
   }
 
+  MoneyTransaction? _savedExpense(FinanceData data) {
+    for (final t in data.transactions) {
+      if (t.id == _id && t.type == TxType.expense && t.kind == TxKind.standard) return t;
+    }
+    return null;
+  }
+
+  bool _isStandardExpense(FinanceData data) => _savedExpense(data) != null;
+
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
+    // An expense that has been refunded stays: deleting it would orphan its refunds.
+    final current = ref.read(financeProvider).value;
+    if (current != null && refundedMinor(_id, current.transactions) > 0) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.postingRejected)));
+      return;
+    }
     final confirmed = await confirmDelete(
       context,
       title: l10n.deleteTransactionConfirm,
@@ -283,7 +339,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               runSpacing: 8,
               children: [
                 for (final a in data.accounts)
-                  ChoiceChip(
+                  if (!a.archived)
+                    ChoiceChip(
                     label: Text(a.name),
                     selected: _accountId == a.id,
                     onSelected: (_) => setState(() => _accountId = a.id),
@@ -299,7 +356,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                 runSpacing: 8,
                 children: [
                   for (final a in data.accounts)
-                    if (a.id != _accountId)
+                    if (a.id != _accountId && !a.archived)
                       ChoiceChip(
                         label: Text(a.name),
                         selected: _toAccountId == a.id,
@@ -371,6 +428,14 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                   : Text(l10n.save),
             ),
             if (_editing) ...[
+              if (_type == TxType.expense && _isStandardExpense(data)) ...[
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: _busy ? null : () => openRefundSheet(context, _savedExpense(data)!),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
+                  child: Text(l10n.refundAction),
+                ),
+              ],
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _busy ? null : _delete,

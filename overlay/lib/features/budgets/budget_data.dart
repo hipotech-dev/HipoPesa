@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/firebase/firebase_bootstrap.dart';
 import '../finance/application/finance_providers.dart';
 import '../finance/domain/finance_models.dart';
+import '../finance/domain/ledger_policy.dart';
 import '../reports/domain/report_period.dart' show ReportRange, dateOnly, isoDate;
 import 'budget_period.dart';
 
@@ -83,17 +84,17 @@ class Budget {
   }
 }
 
-/// Expenses counted against [budget] in the budget's window when viewed at
-/// [reference] (device time). Transfers and income never count.
+/// Spending counted against [budget] in the budget's window when viewed at [reference] (device time).
+/// Uses the one shared definition of spending ([spendingEntries]): standard expenses minus refunds.
+/// Income, transfers and adjustments never count.
 int budgetSpent(Budget budget, Iterable<MoneyTransaction> transactions, DateTime reference) {
   final window = budget.windowAt(reference);
   var total = 0;
-  for (final t in transactions) {
-    if (t.type == TxType.expense &&
-        t.currency == budget.currency &&
-        window.contains(t.occurredAt) &&
-        (budget.category == allSpending || t.categoryId == budget.category)) {
-      total += t.amountMinor;
+  for (final e in spendingEntries(transactions)) {
+    if (e.currency == budget.currency &&
+        window.contains(e.occurredAt) &&
+        (budget.category == allSpending || e.categoryId == budget.category)) {
+      total += e.amountMinor;
     }
   }
   return total;

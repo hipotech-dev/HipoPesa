@@ -1,5 +1,6 @@
 import '../finance/domain/finance_models.dart';
 import '../reports/domain/report_period.dart' show dateOnly, isoDate;
+import 'savings_allocation.dart';
 
 /// A savings goal. Money is integer minor units, like everywhere else.
 ///
@@ -118,6 +119,7 @@ GoalProgress progressFor(
   required Iterable<GoalContribution> contributions,
   required Iterable<Account> accounts,
   required Map<String, int> balances,
+  Iterable<AllocationEntry> allocations = const [],
 }) {
   if (goal.isLinked) {
     final linked = accounts.where((a) => a.id == goal.accountId && a.currency == goal.currency).firstOrNull;
@@ -129,6 +131,8 @@ GoalProgress progressFor(
   for (final c in contributions) {
     if (c.goalId == goal.id) saved += c.signedMinor;
   }
+  // Money set aside in accounts counts toward a manual goal; it is shown separately on the card.
+  saved += allocatedToGoal(goal.id, allocations);
   return GoalProgress(goal: goal, savedMinor: saved < 0 ? 0 : saved);
 }
 

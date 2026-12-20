@@ -10,6 +10,8 @@ import '../finance/domain/finance_models.dart';
 import '../finance/domain/money.dart';
 import '../finance/presentation/format_helpers.dart';
 import '../reports/domain/report_period.dart' show dateOnly;
+import 'allocation_sheet.dart';
+import 'savings_allocation.dart';
 import 'savings_data.dart';
 import 'savings_goal.dart';
 
@@ -37,6 +39,7 @@ class SavingsSection extends ConsumerWidget {
             builder: (context, allGoals) => AsyncBody(
               value: ref.watch(goalContributionsProvider),
               builder: (context, entries) {
+                final allocations = ref.watch(goalAllocationsProvider).value ?? const <AllocationEntry>[];
                 final goals = [for (final g in allGoals) if (g.currency == currency) g];
                 if (goals.isEmpty) {
                   return EmptyState(icon: Icons.savings_rounded, title: l10n.goalEmpty, body: l10n.goalEmptyBody);
@@ -47,7 +50,12 @@ class SavingsSection extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _GoalCard(
-                          progress: progressFor(g, contributions: entries, accounts: finance.accounts, balances: finance.balances),
+                          progress: progressFor(g,
+                              contributions: entries,
+                              accounts: finance.accounts,
+                              balances: finance.balances,
+                              allocations: allocations),
+                          allocations: [for (final a in allocations) if (a.goalId == g.id) a],
                           entries: [for (final e in entries) if (e.goalId == g.id) e],
                           finance: finance,
                         ),
@@ -64,8 +72,9 @@ class SavingsSection extends ConsumerWidget {
 }
 
 class _GoalCard extends ConsumerWidget {
-  const _GoalCard({required this.progress, required this.entries, required this.finance});
+  const _GoalCard({required this.progress, required this.entries, required this.finance, required this.allocations});
   final GoalProgress progress;
+  final List<AllocationEntry> allocations;
   final List<GoalContribution> entries;
   final FinanceData finance;
 
@@ -106,6 +115,8 @@ class _GoalCard extends ConsumerWidget {
           if (isOverdue(progress, now))
             Text(l10n.goalOverdue, style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600)),
           if (monthly != null) Text(l10n.goalMonthly(money(monthly)), style: muted),
+          if (!goal.isLinked && allocatedToGoal(goal.id, allocations) != 0)
+            Text('${l10n.allocTotal}: ${money(allocatedToGoal(goal.id, allocations))}', style: muted),
           if (progress.accountMissing) ...[
             const SizedBox(height: 8),
             StatusBanner(text: l10n.goalAccountMissing),
@@ -128,8 +139,38 @@ class _GoalCard extends ConsumerWidget {
                   icon: const Icon(Icons.remove),
                   label: Text(l10n.goalWithdraw),
                 ),
+                FilledButton.tonalIcon(
+                  onPressed: () => openAllocationSheet(context, goal, AllocationEntryType.allocate),
+                  icon: const Icon(Icons.savings_outlined),
+                  label: Text(l10n.allocSetAside),
+                ),
+                if (allocatedToGoal(goal.id, allocations) > 0)
+                  OutlinedButton.icon(
+                    onPressed: () => openAllocationSheet(context, goal, AllocationEntryType.release),
+                    icon: const Icon(Icons.undo),
+                    label: Text(l10n.allocRelease),
+                  ),
               ],
             ),
+            if (allocations.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(l10n.allocHistory, style: theme.textTheme.titleSmall),
+                children: [
+                  for (final a in allocations)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(
+                        '${a.type == AllocationEntryType.allocate ? '+' : '-'}${money(a.amountMinor)}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${a.type == AllocationEntryType.allocate ? l10n.allocEntrySet : l10n.allocEntryRelease} \u00B7 ${finance.accountById(a.accountId)?.name ?? ''} \u00B7 ${formatDate(context, a.date)}',
+                      ),
+                    ),
+                ],
+              ),
             if (entries.isNotEmpty)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
@@ -300,6 +341,10 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     final uid = ref.read(currentUidProvider);
     final goal = widget.goal;
     if (uid == null || goal == null) return;
+    if (goalHasUnresolvedAllocation(goal.id, ref.read(goalAllocationsProvider).value ?? const <AllocationEntry>[])) {
+      setState(() => _error = l10n.goalDeleteAllocated);
+      return;
+    }
     final ok = await confirmDelete(
       context,
       title: l10n.goalDeleteConfirm,
