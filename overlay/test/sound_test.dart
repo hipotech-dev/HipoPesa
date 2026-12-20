@@ -42,9 +42,11 @@ Future<void> _enterPin(WidgetTester tester, String digits) async {
 
 void main() {
   group('chimes', () {
-    test('the coin is two notes and the second is higher', () {
-      expect(Chime.coin.notes, hasLength(2));
+    test('the coin is three metallic clinks, each higher than the last', () {
+      expect(Chime.coin.notes, hasLength(3));
+      expect(Chime.coin.notes.every((n) => n.metallic), isTrue);
       expect(Chime.coin.notes[1].hz, greaterThan(Chime.coin.notes[0].hz));
+      expect(Chime.coin.notes[2].hz, greaterThan(Chime.coin.notes[1].hz));
     });
 
     test('showing goes up and hiding goes down', () {

@@ -25,7 +25,15 @@ class BrandLogo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        BrandMark(size: size),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(size * 0.25),
+            boxShadow: onDark
+                ? null
+                : [BoxShadow(color: AppColors.violet.withValues(alpha: 0.28), blurRadius: size * 0.4, offset: Offset(0, size * 0.1))],
+          ),
+          child: BrandMark(size: size),
+        ),
         SizedBox(width: size * 0.3),
         Flexible(
           child: Text(
@@ -33,9 +41,10 @@ class BrandLogo extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: size * 0.58,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
+              fontSize: size * 0.56,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
+              height: 1.1,
               color: color,
             ),
           ),

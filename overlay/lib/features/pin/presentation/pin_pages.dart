@@ -27,6 +27,20 @@ String _setupError(AppLocalizations l10n, PinFailure f) => switch (f) {
       _ => l10n.pinSetupFailed,
     };
 
+/// "Forgot PIN?" and similar: the brand purple, medium weight.
+ButtonStyle pinPrimaryActionStyle(BuildContext context) => TextButton.styleFrom(
+      foregroundColor: Theme.of(context).colorScheme.primary,
+      minimumSize: const Size(64, 44),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    );
+
+/// "Sign out": present but quiet.
+ButtonStyle pinQuietActionStyle(BuildContext context) => TextButton.styleFrom(
+      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+      minimumSize: const Size(64, 44),
+      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+    );
+
 /// Create + confirm a PIN. Used for first-time setup and for the new PIN in recovery.
 class PinCreateFlow extends StatefulWidget {
   const PinCreateFlow({
@@ -105,6 +119,7 @@ class _PinCreateFlowState extends State<PinCreateFlow> {
       title: confirming ? widget.confirmTitle : widget.createTitle,
       subtitle: confirming ? l10n.pinConfirmIntro : widget.createIntro,
       icon: Icons.pin_outlined,
+      centered: true,
       children: [
         Center(child: PinPadLoading(busy: _busy, error: _error, reset: _reset, onCompleted: _entered)),
         if (widget.footer != null) ...[const SizedBox(height: Space.lg), widget.footer!],
@@ -149,8 +164,16 @@ class PinSetupPage extends ConsumerWidget {
       footer: Column(
         children: [
           if (optional)
-            TextButton(onPressed: () => ref.read(pinGateProvider.notifier).skipSetup(), child: Text(l10n.pinSkipForNow)),
-          TextButton(onPressed: () => ref.read(authRepositoryProvider).signOut(), child: Text(l10n.signOut)),
+            TextButton(
+              onPressed: () => ref.read(pinGateProvider.notifier).skipSetup(),
+              style: pinPrimaryActionStyle(context),
+              child: Text(l10n.pinSkipForNow),
+            ),
+          TextButton(
+            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            style: pinQuietActionStyle(context),
+            child: Text(l10n.signOut),
+          ),
         ],
       ),
     );
@@ -233,17 +256,27 @@ class _PinUnlockPageState extends ConsumerState<PinUnlockPage> {
       title: first.isEmpty ? l10n.pinGreetingNoName : l10n.pinGreeting(first),
       subtitle: _disabled ? l10n.pinDisabledMessage : l10n.pinEnterTitle,
       icon: Icons.lock_outline,
+      centered: true,
       children: [
         if (!_disabled)
           Center(
             child: PinPadLoading(busy: _busy, error: error, reset: _reset, onCompleted: _entered),
           ),
-        const SizedBox(height: Space.lg),
+        const SizedBox(height: Space.xl),
         if (_disabled)
           FilledButton(onPressed: () => context.go(AppRoutes.pinRecover), child: Text(l10n.recoverTitle))
         else
-          TextButton(onPressed: () => context.go(AppRoutes.pinRecover), child: Text(l10n.pinForgot)),
-        TextButton(onPressed: () => ref.read(authRepositoryProvider).signOut(), child: Text(l10n.signOut)),
+          TextButton(
+            onPressed: () => context.go(AppRoutes.pinRecover),
+            style: pinPrimaryActionStyle(context),
+            child: Text(l10n.pinForgot),
+          ),
+        const SizedBox(height: Space.xs),
+        TextButton(
+          onPressed: () => ref.read(authRepositoryProvider).signOut(),
+          style: pinQuietActionStyle(context),
+          child: Text(l10n.signOut),
+        ),
       ],
     );
   }

@@ -42,9 +42,21 @@ class _WebSoundEngine implements SoundEngine {
       final start = ctx.currentTime + 0.02;
       for (final note in chime.notes) {
         final t = start + note.at;
-        // A soft bell: the main tone plus a quieter, shorter tone an octave above.
-        _tone(ctx, 'sine', note.hz, t, note.length, note.level);
-        _tone(ctx, 'triangle', note.hz * 2, t, note.length * 0.6, note.level * 0.3);
+        if (note.metallic) {
+          // Struck metal: partials that are not whole multiples of the pitch (about 1, 2.76, 5.4, 8.93)
+          // give the bright, clinking ring of a coin. Higher partials die away faster.
+          const ratios = [1.0, 2.76, 5.4, 8.93];
+          const weights = [1.0, 0.55, 0.3, 0.15];
+          for (var i = 0; i < ratios.length; i++) {
+            final hz = note.hz * ratios[i];
+            if (hz > 14000) continue;
+            _tone(ctx, 'sine', hz, t, note.length / (1 + i * 0.7), note.level * weights[i] * 0.6);
+          }
+        } else {
+          // A soft bell: the main tone plus a quieter, shorter tone an octave above.
+          _tone(ctx, 'sine', note.hz, t, note.length, note.level);
+          _tone(ctx, 'triangle', note.hz * 2, t, note.length * 0.6, note.level * 0.3);
+        }
       }
     } catch (_) {
       // Sound is a nicety. Never let it break the app.
@@ -57,7 +69,7 @@ class _WebSoundEngine implements SoundEngine {
     osc.type = wave;
     osc.frequency.value = hz;
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(level, t + 0.006);
+    gain.gain.linearRampToValueAtTime(level, t + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
     osc.connect(gain);
     gain.connect(ctx.destination);

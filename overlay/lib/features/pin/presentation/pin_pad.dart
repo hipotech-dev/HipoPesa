@@ -69,7 +69,14 @@ class _PinPadState extends State<PinPad> {
 
     Widget key(String label) => _KeyButton(
           onPressed: widget.enabled ? () => _add(label) : null,
-          child: Text(label, style: theme.textTheme.headlineSmall),
+          child: Text(
+            label,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
         );
 
     return Focus(
@@ -86,26 +93,13 @@ class _PinPadState extends State<PinPad> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 0; i < widget.length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      margin: const EdgeInsets.symmetric(horizontal: Space.sm),
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < _digits.length ? scheme.primary : Colors.transparent,
-                        border: Border.all(
-                          color: widget.errorText != null ? scheme.error : scheme.primary,
-                          width: 2,
-                        ),
-                      ),
-                    ),
+                    _PinDot(filled: i < _digits.length, error: widget.errorText != null, color: scheme),
                 ],
               ),
             ),
           ),
           SizedBox(
-            height: 44,
+            height: 48,
             child: Center(
               child: widget.errorText == null
                   ? null
@@ -122,23 +116,23 @@ class _PinPadState extends State<PinPad> {
             ['7', '8', '9'],
           ])
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.xs),
+              padding: const EdgeInsets.symmetric(vertical: Space.sm),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [for (final d in row) key(d)],
               ),
             ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.xs),
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(width: _KeyButton.size + Space.md),
+                const SizedBox(width: _KeyButton.size + _KeyButton.gap * 2),
                 key('0'),
                 _KeyButton(
                   onPressed: widget.enabled ? _back : null,
                   semanticLabel: l10n.pinKeyDelete,
-                  child: const Icon(Icons.backspace_outlined),
+                  child: const Icon(Icons.backspace_outlined, size: 24),
                 ),
               ],
             ),
@@ -149,29 +143,108 @@ class _PinPadState extends State<PinPad> {
   }
 }
 
-class _KeyButton extends StatelessWidget {
+/// One of the four indicators: a thin outline when empty, a soft filled purple disc when entered.
+class _PinDot extends StatelessWidget {
+  const _PinDot({required this.filled, required this.error, required this.color});
+  final bool filled;
+  final bool error;
+  final ColorScheme color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = error ? color.error : color.primary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md + 2),
+      child: AnimatedScale(
+        scale: filled ? 1.0 : 0.86,
+        duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 160),
+        curve: Curves.easeOutBack,
+        child: AnimatedContainer(
+          duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 160),
+          curve: Motion.curve,
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: filled ? tone : Colors.transparent,
+            border: Border.all(color: filled ? tone : tone.withValues(alpha: 0.5), width: 1.5),
+            boxShadow: filled ? [BoxShadow(color: tone.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 2))] : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round key: pale lavender surface, a soft shadow, a gentle press-in.
+class _KeyButton extends StatefulWidget {
   const _KeyButton({required this.onPressed, required this.child, this.semanticLabel});
-  static const double size = 68;
+  static const double size = 72;
+  static const double gap = 10;
   final VoidCallback? onPressed;
   final Widget child;
   final String? semanticLabel;
 
   @override
+  State<_KeyButton> createState() => _KeyButtonState();
+}
+
+class _KeyButtonState extends State<_KeyButton> {
+  bool _pressed = false;
+
+  void _set(bool v) {
+    if (_pressed != v && mounted) setState(() => _pressed = v);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final enabled = widget.onPressed != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.xs + 2),
+      padding: const EdgeInsets.symmetric(horizontal: _KeyButton.gap),
       child: Semantics(
         button: true,
-        label: semanticLabel,
-        child: FilledButton.tonal(
-          onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            fixedSize: const Size(size, size),
-            minimumSize: const Size(size, size),
-            padding: EdgeInsets.zero,
-            shape: const CircleBorder(),
+        label: widget.semanticLabel,
+        child: Listener(
+          onPointerDown: (_) => _set(true),
+          onPointerUp: (_) => _set(false),
+          onPointerCancel: (_) => _set(false),
+          child: AnimatedScale(
+            scale: _pressed ? 0.93 : 1,
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOut,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: enabled && !_pressed
+                    ? [
+                        BoxShadow(color: scheme.primary.withValues(alpha: 0.10), blurRadius: 14, offset: const Offset(0, 5)),
+                        BoxShadow(color: scheme.onSurface.withValues(alpha: 0.04), blurRadius: 2, offset: const Offset(0, 1)),
+                      ]
+                    : null,
+              ),
+              child: FilledButton.tonal(
+                onPressed: enabled
+                    ? () {
+                        HapticFeedback.selectionClick();
+                        widget.onPressed!();
+                      }
+                    : null,
+                style: FilledButton.styleFrom(
+                  fixedSize: const Size(_KeyButton.size, _KeyButton.size),
+                  minimumSize: const Size(_KeyButton.size, _KeyButton.size),
+                  padding: EdgeInsets.zero,
+                  elevation: 0,
+                  shape: const CircleBorder(),
+                  backgroundColor: scheme.secondaryContainer,
+                  foregroundColor: scheme.onSurface,
+                  disabledBackgroundColor: scheme.secondaryContainer.withValues(alpha: 0.5),
+                  overlayColor: scheme.primary,
+                ),
+                child: widget.child,
+              ),
+            ),
           ),
-          child: child,
         ),
       ),
     );
