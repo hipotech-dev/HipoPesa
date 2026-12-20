@@ -9,12 +9,15 @@ import 'auth_brand_panel.dart';
 
 /// Shared layout for sign-in, registration, reset and verification screens.
 class AuthScaffold extends StatelessWidget {
-  const AuthScaffold({super.key, required this.title, this.subtitle, this.icon, required this.children});
+  const AuthScaffold({super.key, required this.title, this.subtitle, this.icon, this.centered = false, required this.children});
   final String title;
   final String? subtitle;
 
   /// Shown above the title on focused, single-task screens.
   final IconData? icon;
+
+  /// Centres the badge, heading and subtitle. Used by the PIN screens.
+  final bool centered;
   final List<Widget> children;
 
   @override
@@ -26,8 +29,31 @@ class AuthScaffold extends StatelessWidget {
     final phone = width < 600;
 
     final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(child: Align(alignment: Alignment.centerLeft, child: BrandLogo(size: 40))),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const BrandLogo(size: 36),
+                if (phone) ...[
+                  const SizedBox(height: Space.xs),
+                  Text(
+                    l10n.welcomeHeadline,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
         const SizedBox(width: Space.sm),
         const LanguageToggle(),
       ],
@@ -56,30 +82,36 @@ class AuthScaffold extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         header,
-                        if (phone) ...[
-                          const SizedBox(height: Space.sm),
-                          Text(
-                            l10n.welcomeHeadline,
-                            style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
-                          ),
-                        ],
                         const SizedBox(height: Space.xxl),
                         if (icon != null) ...[
-                          Align(alignment: Alignment.centerLeft, child: IconBadge(icon: icon!, size: 56)),
-                          const SizedBox(height: Space.lg),
+                          Align(
+                            alignment: centered ? Alignment.center : Alignment.centerLeft,
+                            child: BrandBadge(icon: icon!),
+                          ),
+                          const SizedBox(height: Space.xl),
                         ],
-                        Text(title, style: theme.textTheme.headlineMedium?.copyWith(fontSize: phone ? 26 : 30)),
+                        Text(
+                          title,
+                          textAlign: centered ? TextAlign.center : TextAlign.start,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontSize: phone ? 28 : 30,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                            height: 1.15,
+                          ),
+                        ),
                         if (subtitle != null) ...[
                           const SizedBox(height: Space.sm),
                           Text(
                             subtitle!,
+                            textAlign: centered ? TextAlign.center : TextAlign.start,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                               height: 1.5,
                             ),
                           ),
                         ],
-                        const SizedBox(height: Space.xl),
+                        SizedBox(height: centered ? Space.xxl : Space.xl),
                         ...children,
                       ],
                     ),

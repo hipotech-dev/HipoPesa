@@ -49,6 +49,30 @@ class IconBadge extends StatelessWidget {
   }
 }
 
+/// A refined round badge for a focused screen: a soft lavender disc, a thin ring and a gentle glow.
+/// Used above the heading of the PIN and sign-in screens.
+class BrandBadge extends StatelessWidget {
+  const BrandBadge({super.key, required this.icon, this.size = 72});
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: primary.withValues(alpha: 0.09),
+        border: Border.all(color: primary.withValues(alpha: 0.16)),
+        boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.12), blurRadius: 24, offset: const Offset(0, 8))],
+      ),
+      child: Icon(icon, size: size * 0.4, color: primary),
+    );
+  }
+}
+
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.icon, required this.title, this.body, this.action, this.headline});
   final IconData icon;

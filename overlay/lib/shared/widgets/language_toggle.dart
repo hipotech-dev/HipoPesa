@@ -16,12 +16,28 @@ class LanguageToggle extends ConsumerWidget {
     final languages = {'en': l10n.languageEnglish, 'sw': l10n.languageSwahili};
 
     return MenuAnchor(
-      builder: (context, controller, child) => TextButton.icon(
-        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface),
-        icon: const Icon(Icons.language, size: Sizes.icon),
-        label: Text(languages[code] ?? l10n.languageEnglish),
-      ),
+      builder: (context, controller, child) {
+        final scheme = Theme.of(context).colorScheme;
+        return Tooltip(
+          message: languages[code] ?? l10n.languageEnglish,
+          child: TextButton.icon(
+            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+            style: TextButton.styleFrom(
+              foregroundColor: scheme.onSurfaceVariant,
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              visualDensity: VisualDensity.compact,
+              shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+            ),
+            icon: const Icon(Icons.language, size: 16),
+            label: Text(
+              code.toUpperCase(),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+            ),
+          ),
+        );
+      },
       menuChildren: [
         for (final entry in languages.entries)
           MenuItemButton(

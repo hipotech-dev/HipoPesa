@@ -1,6 +1,6 @@
 /// One note of a chime. Pure data, so it can be tested without any audio.
 class ChimeNote {
-  const ChimeNote(this.hz, {this.at = 0, this.length = 0.3, this.level = 0.14});
+  const ChimeNote(this.hz, {this.at = 0, this.length = 0.3, this.level = 0.14, this.metallic = false});
 
   /// Pitch in hertz.
   final double hz;
@@ -13,6 +13,9 @@ class ChimeNote {
 
   /// Loudness from 0 to 1. Kept low: these are small confirmations, not alarms.
   final double level;
+
+  /// Rings like struck metal (a coin) instead of a soft bell.
+  final bool metallic;
 }
 
 /// A short sound made of a few notes. All of the app's sounds are defined here.
@@ -20,10 +23,12 @@ class Chime {
   const Chime(this.notes);
   final List<ChimeNote> notes;
 
-  /// The coin: a quick B5 then a longer E6. Played when a PIN is accepted or created.
+  /// Coins: three quick metallic clinks climbing in pitch, the last one ringing out.
+  /// Played when a PIN is accepted or created.
   static const coin = Chime([
-    ChimeNote(987.77, length: 0.09),
-    ChimeNote(1318.51, at: 0.075, length: 0.6),
+    ChimeNote(1760.00, length: 0.09, level: 0.12, metallic: true),
+    ChimeNote(2349.32, at: 0.065, length: 0.12, level: 0.12, metallic: true),
+    ChimeNote(3135.96, at: 0.13, length: 0.8, level: 0.11, metallic: true),
   ]);
 
   /// Balances shown: two notes going up.

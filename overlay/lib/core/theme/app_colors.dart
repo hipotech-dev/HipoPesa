@@ -9,12 +9,12 @@ abstract final class AppColors {
   static const white = Color(0xFFFFFFFF);
 
   // Light theme: cool off-white canvas, white cards, deep-navy text.
-  static const lightBackground = Color(0xFFF4F6FB);
+  static const lightBackground = Color(0xFFF6F4FB);
   static const lightSurface = white;
-  static const lightSurfaceAlt = Color(0xFFEDF0F7);
-  static const lightBorder = Color(0xFFE4E8F1);
-  static const lightText = Color(0xFF0E1A2E);
-  static const lightTextSecondary = Color(0xFF58647B);
+  static const lightSurfaceAlt = Color(0xFFEFECF8);
+  static const lightBorder = Color(0xFFE6E2F2);
+  static const lightText = Color(0xFF0B1526);
+  static const lightTextSecondary = Color(0xFF5C6580);
 
   // Dark theme: near-black navy canvas with three clearly separated surface levels.
   static const darkBackground = Color(0xFF090D1A);
