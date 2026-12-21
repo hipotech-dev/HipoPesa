@@ -64,6 +64,13 @@ class InMemoryFinanceRepository implements FinanceRepository {
   }
 
   @override
+  Future<void> saveTransactions(String uid, List<MoneyTransaction> transactions) async {
+    for (final t in transactions) {
+      await saveTransaction(uid, t);
+    }
+  }
+
+  @override
   Future<void> deleteTransaction(String uid, String id) async {
     _transactions.removeWhere((t) => t.id == id);
     _transactionsController.add(List.of(_transactions));

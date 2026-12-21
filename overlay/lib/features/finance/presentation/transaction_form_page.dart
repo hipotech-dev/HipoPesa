@@ -308,6 +308,12 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.transactionId == null)
+              TextButton.icon(
+                onPressed: () => context.pushReplacement('/transactions/bulk'),
+                icon: const Icon(Icons.playlist_add_rounded),
+                label: Text(languageCodeOf(context) == 'sw' ? 'Ongeza nyingi' : 'Add several at once'),
+              ),
             SegmentedButton<TxType>(
               segments: [
                 for (final t in TxType.values) ButtonSegment(value: t, label: Text(txTypeLabel(l10n, t))),

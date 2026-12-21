@@ -14,6 +14,7 @@ import '../../features/budgets/budgets_page.dart';
 import '../../features/finance/domain/finance_models.dart';
 import '../../features/finance/presentation/account_form_page.dart';
 import '../../features/finance/presentation/accounts_page.dart';
+import '../../features/finance/presentation/bulk_entry_page.dart';
 import '../../features/finance/presentation/transaction_form_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/notifications/notifications_page.dart';
@@ -182,6 +183,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           AppShell(location: state.matchedLocation, bottomBar: false, child: TransactionFormPage(
             initialType: enumFromName(TxType.values, state.uri.queryParameters['type'], TxType.expense),
           )),
+        ),
+      ),
+      GoRoute(
+        path: '/transactions/bulk',
+        pageBuilder: (context, state) => _page(
+          state,
+          AppShell(location: state.matchedLocation, bottomBar: false, child: const BulkEntryPage()),
         ),
       ),
       GoRoute(

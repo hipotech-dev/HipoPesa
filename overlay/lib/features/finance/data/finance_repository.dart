@@ -14,6 +14,7 @@ abstract class FinanceRepository {
   Future<void> saveAccount(String uid, Account account);
   Future<void> deleteAccount(String uid, String id);
   Future<void> saveTransaction(String uid, MoneyTransaction transaction);
+  Future<void> saveTransactions(String uid, List<MoneyTransaction> transactions);
   Future<void> deleteTransaction(String uid, String id);
 }
 
@@ -37,6 +38,9 @@ class UnavailableFinanceRepository implements FinanceRepository {
   Future<void> deleteAccount(String uid, String id) async => throw const FinanceUnavailableException();
   @override
   Future<void> saveTransaction(String uid, MoneyTransaction transaction) async =>
+      throw const FinanceUnavailableException();
+  @override
+  Future<void> saveTransactions(String uid, List<MoneyTransaction> transactions) async =>
       throw const FinanceUnavailableException();
   @override
   Future<void> deleteTransaction(String uid, String id) async => throw const FinanceUnavailableException();
