@@ -9,6 +9,9 @@ import '../domain/report_period.dart';
 import '../domain/statement.dart';
 import '../domain/statement_labels.dart';
 
+/// The HP mark, same drawing as web/brand/symbol.svg and the in-app BrandMark.
+const _markSvg = '''<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#7C4DEB"/><path d="M25 13H29.5a5.5 5.5 0 0 1 0 11H25" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#0B1526"/><path d="M14 13V35M25 13V35M14 24H25" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/></svg>''';
+
 const _navy = PdfColor.fromInt(0xFF0B1526);
 const _emerald = PdfColor.fromInt(0xFF0B7A58);
 /// Brand colour, matching the app's violet accent.
@@ -186,13 +189,7 @@ Future<Uint8List> buildStatementPdf({
       ),
       build: (ctx) => [
         pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Container(
-            width: 34,
-            height: 34,
-            alignment: pw.Alignment.center,
-            decoration: pw.BoxDecoration(color: _brand, borderRadius: pw.BorderRadius.circular(9)),
-            child: pw.Text('H', style: style(18, isBold: true, color: PdfColors.white)),
-          ),
+          pw.SvgImage(svg: _markSvg, width: 34, height: 34),
           pw.SizedBox(width: 10),
           pw.Expanded(
             child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
