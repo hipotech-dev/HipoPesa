@@ -70,7 +70,7 @@ class DashboardHeader extends StatelessWidget {
     if (inline) return top;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [top, const SizedBox(height: Space.lg), const DashboardSearchField()],
+      children: [top, const SizedBox(height: Space.sm), const DashboardSearchField()],
     );
   }
 }
@@ -141,7 +141,7 @@ class _DashboardSearchFieldState extends State<DashboardSearchField> {
         ),
         filled: true,
         fillColor: scheme.surface,
-        contentPadding: const EdgeInsets.symmetric(vertical: Space.md),
+        contentPadding: const EdgeInsets.symmetric(vertical: Space.sm + 2),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.md),
           borderSide: BorderSide(color: scheme.outlineVariant),

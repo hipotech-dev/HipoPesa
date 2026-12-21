@@ -75,7 +75,7 @@ class BalanceCard extends ConsumerWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(wide ? Space.xl : Space.lg, Space.lg, wide ? Space.xl : Space.lg, Space.lg),
+            padding: EdgeInsets.fromLTRB(wide ? Space.xl : Space.lg, Space.md + 2, wide ? Space.xl : Space.lg, Space.md + 2),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final illustration = constraints.maxWidth >= 420 ? 132.0 : (constraints.maxWidth >= 330 ? 96.0 : 0.0);
@@ -110,7 +110,7 @@ class BalanceCard extends ConsumerWidget {
                                 semanticsLabel: masked ? '' : null,
                                 style: const TextStyle(
                                   color: AppColors.white,
-                                  fontSize: 34,
+                                  fontSize: 32,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -1,
                                   fontFeatures: [FontFeature.tabularFigures()],
@@ -140,7 +140,7 @@ class BalanceCard extends ConsumerWidget {
                               style: const TextStyle(color: faded, fontSize: 12.5),
                             ),
                           ],
-                          const SizedBox(height: Space.md),
+                          const SizedBox(height: Space.sm),
                           Text(
                             l10n.manualBalanceNote,
                             maxLines: 3,

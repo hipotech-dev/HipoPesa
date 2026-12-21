@@ -35,18 +35,26 @@ class DashboardQuickActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DashboardSectionHeader(title: l10n.quickActions),
-        const SizedBox(height: Space.sm),
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.sm,
+        const SizedBox(height: Space.xs),
+        // One equal-width row: the three actions fit side by side from 320dp up,
+        // so they never wrap onto a second line or push below the fold.
+        Row(
           children: [
-            QuickActionButton(icon: Icons.add, label: l10n.addExpense, onTap: () => open(TxType.expense)),
-            QuickActionButton(icon: Icons.south_west, label: l10n.income, onTap: () => open(TxType.income)),
-            QuickActionButton(
-              icon: Icons.swap_horiz,
-              label: l10n.transfer,
-              onTap: transferOk ? () => open(TxType.transfer) : null,
-              disabledHint: l10n.transferUnavailable,
+            Expanded(
+              child: QuickActionButton(icon: Icons.add, label: l10n.addExpense, onTap: () => open(TxType.expense)),
+            ),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: QuickActionButton(icon: Icons.south_west, label: l10n.income, onTap: () => open(TxType.income)),
+            ),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: QuickActionButton(
+                icon: Icons.swap_horiz,
+                label: l10n.transfer,
+                onTap: transferOk ? () => open(TxType.transfer) : null,
+                disabledHint: l10n.transferUnavailable,
+              ),
             ),
           ],
         ),
@@ -93,12 +101,13 @@ class _QuickActionButtonState extends State<QuickActionButton> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: Sizes.touch),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(widget.icon, size: 17, color: accent),
-                    const SizedBox(width: Space.sm),
+                    const SizedBox(width: Space.xs + 2),
                     Flexible(
                       child: Text(
                         widget.label,

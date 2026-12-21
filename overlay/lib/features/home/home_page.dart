@@ -52,7 +52,7 @@ class HomePage extends ConsumerWidget {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(gutter, Space.lg, gutter, Space.xxl),
+        padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, Space.lg),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
@@ -60,7 +60,7 @@ class HomePage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DashboardHeader(name: name, photo: ref.watch(profilePhotoProvider)),
-                const SizedBox(height: Space.lg),
+                SizedBox(height: Breakpoints.isDesktop(context) ? Space.lg : Space.md),
                 body,
                 if (!firebaseReady)
                   Padding(
@@ -138,16 +138,19 @@ class _Dashboard extends StatelessWidget {
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _singleColumnMaxWidth),
-            child: _stagger([
-              balance,
-              accounts,
-              summary,
-              actions,
-              budget,
-              recent,
-              net,
-              ?trend,
-            ]),
+            child: _stagger(
+              [
+                balance,
+                accounts,
+                summary,
+                actions,
+                budget,
+                recent,
+                net,
+                ?trend,
+              ],
+              gap: Space.md,
+            ),
           ),
         );
       },
@@ -155,12 +158,12 @@ class _Dashboard extends StatelessWidget {
   }
 
   /// Vertical stack with even spacing and a gentle staggered entrance.
-  static Widget _stagger(List<Widget> children, {int offset = 0}) => Column(
+  static Widget _stagger(List<Widget> children, {int offset = 0, double gap = Space.lg}) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
             FadeIn(order: i + offset, child: children[i]),
-            if (i < children.length - 1) const SizedBox(height: Space.lg),
+            if (i < children.length - 1) SizedBox(height: gap),
           ],
         ],
       );

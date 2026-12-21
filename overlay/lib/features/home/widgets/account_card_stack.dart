@@ -90,7 +90,7 @@ class AccountCardStack extends ConsumerWidget {
           actionLabel: l10n.viewAll,
           onAction: () => context.push(AppRoutes.accounts),
         ),
-        const SizedBox(height: Space.sm),
+        const SizedBox(height: Space.xs),
         LayoutBuilder(
           builder: (context, constraints) {
             // Wide columns (desktop) get larger, flatter cards with three layers
@@ -98,10 +98,10 @@ class AccountCardStack extends ConsumerWidget {
             final wide = constraints.maxWidth >= wideFrom;
             final width = math.min(constraints.maxWidth, wide ? maxWideCardWidth : maxCardWidth);
             final layers = math.min(count - 1, wide ? 3 : 2);
-            final peek = wide ? 36.0 : 34.0;
+            final peek = wide ? 36.0 : 24.0;
             final layerInset = wide ? 24.0 : 14.0;
             final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-            final baseHeight = wide ? (width * 0.33).clamp(190.0, 224.0) : (width * 0.56).clamp(176.0, 214.0);
+            final baseHeight = wide ? (width * 0.33).clamp(190.0, 224.0) : (width * 0.38).clamp(132.0, 164.0);
             final cardHeight = baseHeight.toDouble() * textScale.clamp(1.0, 1.3).toDouble();
             final stackHeight = cardHeight + layers * peek;
 
@@ -151,7 +151,7 @@ class AccountCardStack extends ConsumerWidget {
                       ),
                     ),
                     if (count > 1) ...[
-                      const SizedBox(height: Space.xs),
+                      const SizedBox(height: 0),
                       _Pager(
                         count: count,
                         selected: selected,
@@ -280,7 +280,7 @@ class _AccountCardFace extends StatelessWidget {
   final VoidCallback onOpenDetails;
   final bool canAdvance;
 
-  static const double _radius = 22;
+  static const double _radius = 20;
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +374,7 @@ class _AccountCardFace extends StatelessWidget {
                 minScaleFactor: 1,
                 maxScaleFactor: 1.3,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(wide ? 26 : 18, 10, wide ? 26 : 18, wide ? 18 : 14),
+                  padding: EdgeInsets.fromLTRB(wide ? 26 : 18, wide ? 10 : 9, wide ? 26 : 18, wide ? 18 : 11),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -388,7 +388,7 @@ class _AccountCardFace extends StatelessWidget {
                         duration: duration,
                         wide: wide,
                       ),
-                      const SizedBox(height: Space.sm),
+                      const SizedBox(height: Space.xs),
                       Row(
                         children: [
                           Expanded(
@@ -419,7 +419,7 @@ class _AccountCardFace extends StatelessWidget {
             if (front)
               Positioned(
                 right: wide ? 26 : 18,
-                bottom: wide ? 18 : 14,
+                bottom: wide ? 18 : 11,
                 child: MediaQuery.withClampedTextScaling(
                   minScaleFactor: 1,
                   maxScaleFactor: 1.3,
@@ -488,14 +488,14 @@ class _AccountCardFace extends StatelessWidget {
     if (dark) {
       return front
           ? [
-              const BoxShadow(color: Color(0x73000000), blurRadius: 26, offset: Offset(0, 14)),
+              const BoxShadow(color: Color(0x73000000), blurRadius: 20, offset: Offset(0, 9)),
               BoxShadow(color: AppColors.emerald.withValues(alpha: 0.14), blurRadius: 30, spreadRadius: -6),
             ]
           : const [BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 6))];
     }
     return front
         ? [
-            BoxShadow(color: AppColors.navy.withValues(alpha: 0.26), blurRadius: 26, offset: const Offset(0, 14)),
+            BoxShadow(color: AppColors.navy.withValues(alpha: 0.24), blurRadius: 20, offset: const Offset(0, 9)),
             BoxShadow(color: AppColors.emeraldDeep.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4)),
           ]
         : [BoxShadow(color: AppColors.navy.withValues(alpha: 0.12), blurRadius: 12, offset: const Offset(0, 6))];
@@ -575,7 +575,7 @@ class _BalanceArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: wide ? 48 : 40,
+      height: wide ? 48 : 36,
       child: AnimatedSwitcher(
         duration: duration,
         layoutBuilder: (current, previous) => Stack(
@@ -592,7 +592,7 @@ class _BalanceArea extends StatelessWidget {
                   semanticsLabel: hidden ? '' : null,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: wide ? 38 : 30,
+                    fontSize: wide ? 38 : 28,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.8,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -684,7 +684,7 @@ class _Pager extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => onSelect(i),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                       child: AnimatedContainer(
                         duration: duration,
                         curve: Motion.curve,
@@ -701,7 +701,7 @@ class _Pager extends StatelessWidget {
             ],
           )
         : Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
               '${selected + 1} / $count',
               style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
