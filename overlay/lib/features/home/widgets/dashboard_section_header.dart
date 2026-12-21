@@ -27,7 +27,8 @@ class DashboardSectionHeader extends StatelessWidget {
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              minimumSize: const Size(Sizes.touch, Sizes.touch - 4),
+              minimumSize: const Size(Sizes.touch, 36),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               padding: const EdgeInsets.symmetric(horizontal: Space.sm),
               foregroundColor: AppColors.accent(theme.brightness),
               textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),

@@ -37,7 +37,7 @@ class IncomeExpenseSummary extends StatelessWidget {
               amount: formatMinor(s.incomeMinor, currency, locale: lang),
             ),
           ),
-          const SizedBox(width: Space.md),
+          const SizedBox(width: Space.sm + 2),
           Expanded(
             child: FinancialMetricCard(
               icon: Icons.north_east,
@@ -70,7 +70,7 @@ class FinancialMetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(Radii.md),
@@ -79,12 +79,12 @@ class FinancialMetricCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.14)),
             child: Icon(icon, size: 17, color: color),
           ),
-          const SizedBox(width: Space.md),
+          const SizedBox(width: Space.sm + 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
