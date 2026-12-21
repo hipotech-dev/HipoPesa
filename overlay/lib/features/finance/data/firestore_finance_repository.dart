@@ -118,5 +118,18 @@ class FirestoreFinanceRepository implements FinanceRepository {
   }
 
   @override
+  Future<void> saveTransactions(String uid, List<MoneyTransaction> transactions) {
+    // One batch, so either every row is saved or none is.
+    final batch = _db.batch();
+    for (final t in transactions) {
+      batch.set(_col(uid, 'transactions').doc(t.id), transactionToMap(t));
+    }
+    for (final id in {for (final t in transactions) t.accountId}) {
+      batch.update(_col(uid, 'accounts').doc(id), {'hasActivity': true});
+    }
+    return batch.commit();
+  }
+
+  @override
   Future<void> deleteTransaction(String uid, String id) => _col(uid, 'transactions').doc(id).delete();
 }
